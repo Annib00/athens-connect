@@ -1,7 +1,10 @@
 import { NavLink } from "@/components/NavLink";
-import { Home, Users, Music, BookOpen, Map, Award, User, Settings } from "lucide-react";
+import { Home, Users, Music, BookOpen, Map, Award, User, Settings, LogOut } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 const Navigation = () => {
+  const { signOut } = useAuth();
   const navItems = [
     { to: "/", label: "Αρχική", icon: Home },
     { to: "/volunteerism", label: "Εθελοντισμός", icon: Users },
@@ -39,6 +42,15 @@ const Navigation = () => {
                 </NavLink>
               );
             })}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={signOut}
+              className="flex items-center space-x-2 px-4 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Αποσύνδεση</span>
+            </Button>
           </div>
 
           <div className="md:hidden flex items-center space-x-1">
@@ -55,6 +67,14 @@ const Navigation = () => {
                 </NavLink>
               );
             })}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={signOut}
+              className="p-2"
+            >
+              <LogOut className="w-5 h-5" />
+            </Button>
           </div>
         </div>
       </div>

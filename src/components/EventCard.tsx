@@ -3,13 +3,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin } from "lucide-react";
 import { EventDetailsDialog } from "./EventDetailsDialog";
+import { format } from "date-fns";
+import { el } from "date-fns/locale";
 
 interface EventCardProps {
   id: string;
   title: string;
   description: string;
   category: string;
-  date: string;
+  date: string; // Raw ISO date from database
   location: string;
   image?: string;
   points: number;
@@ -44,6 +46,9 @@ const EventCard = ({
   onRegistrationChange,
 }: EventCardProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
+  
+  // Format date for display in card
+  const formattedDate = format(new Date(date), "PPP 'στις' HH:mm", { locale: el });
 
   return (
     <>
@@ -69,7 +74,7 @@ const EventCard = ({
           <div className="space-y-2 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
-              <span>{date}</span>
+              <span>{formattedDate}</span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4" />
@@ -85,7 +90,7 @@ const EventCard = ({
           title,
           description,
           category,
-          date,
+          date, // Pass raw date to dialog
           location,
           image_url: image,
           points,

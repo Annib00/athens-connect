@@ -6,8 +6,6 @@ import EventCard from "@/components/EventCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { format } from "date-fns";
-import { el } from "date-fns/locale";
 
 const Home = () => {
   const { user, loading } = useAuth();
@@ -96,7 +94,7 @@ const Home = () => {
                 title={event.title}
                 description={event.description}
                 category={event.category}
-                date={format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })}
+                date={event.date}
                 location={event.location}
                 image={event.image_url}
                 points={event.points}

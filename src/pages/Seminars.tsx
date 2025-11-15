@@ -3,8 +3,6 @@ import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { format } from "date-fns";
-import { el } from "date-fns/locale";
 
 const Seminars = () => {
   const { user } = useAuth();
@@ -51,7 +49,7 @@ const Seminars = () => {
               title={event.title}
               description={event.description}
               category={event.category}
-              date={format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })}
+              date={event.date}
               location={event.location}
               image={event.image_url}
               points={event.points}

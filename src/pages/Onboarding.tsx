@@ -1,22 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import volunteerImg from "@/assets/volunteer-illustration.jpg";
 import entertainmentImg from "@/assets/entertainment-illustration.jpg";
 import seminarImg from "@/assets/seminar-illustration.jpg";
 
 const Onboarding = () => {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const { toast } = useToast();
   const [step, setStep] = useState(1);
+  const [saving, setSaving] = useState(false);
   const [interests, setInterests] = useState({
     volunteerism: [] as string[],
     entertainment: [] as string[],
     seminars: [] as string[],
   });
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
 
   const volunteerCategories = [
     "Διανομή τροφίμων",
@@ -58,11 +70,68 @@ const Onboarding = () => {
     }));
   };
 
+  const saveInterests = async () => {
+    if (!user) return;
+
+    setSaving(true);
+
+    try {
+      // Prepare interests data for database
+      const interestsData = [
+        ...interests.volunteerism.map(interest => ({
+          user_id: user.id,
+          category: 'volunteerism',
+          interest,
+        })),
+        ...interests.entertainment.map(interest => ({
+          user_id: user.id,
+          category: 'entertainment',
+          interest,
+        })),
+        ...interests.seminars.map(interest => ({
+          user_id: user.id,
+          category: 'seminars',
+          interest,
+        })),
+      ];
+
+      // Delete existing interests first
+      await supabase
+        .from('user_interests')
+        .delete()
+        .eq('user_id', user.id);
+
+      // Insert new interests
+      if (interestsData.length > 0) {
+        const { error } = await supabase
+          .from('user_interests')
+          .insert(interestsData);
+
+        if (error) throw error;
+      }
+
+      toast({
+        title: "Επιτυχία!",
+        description: "Τα ενδιαφέροντά σας αποθηκεύτηκαν",
+      });
+
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Σφάλμα",
+        description: error.message || "Δεν ήταν δυνατή η αποθήκευση των ενδιαφερόντων",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleNext = () => {
     if (step < 3) {
       setStep(step + 1);
     } else {
-      navigate("/");
+      saveInterests();
     }
   };
 
@@ -70,6 +139,10 @@ const Onboarding = () => {
     if (step > 1) {
       setStep(step - 1);
     }
+  };
+
+  const handleSkip = () => {
+    navigate("/");
   };
 
   const getStepContent = () => {
@@ -143,16 +216,25 @@ const Onboarding = () => {
               ))}
             </div>
 
-            <div className="flex justify-between pt-4">
+            <div className="flex justify-between items-center pt-4">
               <Button
                 variant="outline"
                 onClick={handleBack}
-                disabled={step === 1}
+                disabled={step === 1 || saving}
               >
                 Πίσω
               </Button>
-              <Button onClick={handleNext}>
-                {step === 3 ? "Ολοκλήρωση" : "Επόμενο"}
+              
+              <Button
+                variant="ghost"
+                onClick={handleSkip}
+                disabled={saving}
+              >
+                Παράλειψη
+              </Button>
+
+              <Button onClick={handleNext} disabled={saving}>
+                {saving ? "Αποθήκευση..." : step === 3 ? "Ολοκλήρωση" : "Επόμενο"}
               </Button>
             </div>
           </CardContent>

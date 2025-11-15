@@ -184,7 +184,7 @@ const Profile = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Στατιστικά Συμμετοχών</CardTitle>
-                <CardDescription>Ο αριθμός των κατηγοριών που έχετε κάνει κράτηση</CardDescription>
+                <CardDescription>Ο αριθμός των εκδηλώσεων που έχετε κάνει κράτηση</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-center p-8">
@@ -193,8 +193,8 @@ const Profile = () => {
                       {history.length}
                     </div>
                     <p className="text-lg text-muted-foreground">
-                      {history.length === 0 ? 'Καμία κατηγορία ακόμα' : 
-                       history.length === 1 ? 'Κατηγορία' : 'Κατηγορίες'}
+                      {history.length === 0 ? 'Καμία εκδήλωση ακόμα' : 
+                       history.length === 1 ? 'Εκδήλωση' : 'Εκδηλώσεις'}
                     </p>
                   </div>
                 </div>
@@ -241,7 +241,7 @@ const Profile = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Οι Κατηγορίες μου</CardTitle>
-                <CardDescription>Κατηγορίες στις οποίες έχετε κάνει κράτηση</CardDescription>
+                <CardDescription>Εκδηλώσεις στις οποίες έχετε κάνει κράτηση</CardDescription>
               </CardHeader>
               <CardContent>
                 {history.length > 0 ? (
@@ -266,12 +266,12 @@ const Profile = () => {
                 ) : (
                   <div className="text-center py-8">
                     <p className="text-muted-foreground mb-4">
-                      Δεν έχετε κάνει κράτηση σε κατηγορίες ακόμα.
+                      Δεν έχετε κάνει κράτηση σε εκδηλώσεις ακόμα.
                     </p>
                     <Button 
                       onClick={() => navigate("/home")}
                     >
-                      Εξερευνήστε Κατηγορίες
+                      Εξερευνήστε Εκδηλώσεις
                     </Button>
                   </div>
                 )}

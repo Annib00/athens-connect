@@ -15,10 +15,10 @@ serve(async (req) => {
     const { municipality, userMessage } = await req.json();
     
     const LOCATIONIQ_API_KEY = Deno.env.get('LOCATIONIQ_API_KEY');
-    const OPENWEATHER_API_KEY = Deno.env.get('OPENWEATHER_API_KEY');
+    const WEATHERAPI_KEY = Deno.env.get('WEATHERAPI_KEY');
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!LOCATIONIQ_API_KEY || !OPENWEATHER_API_KEY || !LOVABLE_API_KEY) {
+    if (!LOCATIONIQ_API_KEY || !WEATHERAPI_KEY || !LOVABLE_API_KEY) {
       throw new Error('Missing required API keys');
     }
 
@@ -52,7 +52,7 @@ serve(async (req) => {
     let weatherData = null;
     try {
       const weatherResponse = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=el`
+        `https://api.weatherapi.com/v1/current.json?key=${WEATHERAPI_KEY}&q=${lat},${lon}&lang=el`
       );
       
       if (weatherResponse.ok) {
@@ -90,7 +90,7 @@ serve(async (req) => {
 
     // Prepare context for AI
     const weatherInfo = weatherData 
-      ? `Καιρός: ${weatherData.weather[0].description}, Θερμοκρασία: ${weatherData.main.temp}°C`
+      ? `Καιρός: ${weatherData.current.condition.text}, Θερμοκρασία: ${weatherData.current.temp_c}°C`
       : 'Πληροφορίες καιρού μη διαθέσιμες';
     
     const placesInfo = placesData.length > 0 
@@ -136,9 +136,9 @@ serve(async (req) => {
       JSON.stringify({
         recommendation,
         weather: weatherData ? {
-          description: weatherData.weather[0].description,
-          temp: weatherData.main.temp,
-          icon: weatherData.weather[0].icon,
+          description: weatherData.current.condition.text,
+          temp: weatherData.current.temp_c,
+          icon: weatherData.current.condition.icon,
         } : null,
         timeOfDay,
         nearbyPlaces: placesData.slice(0, 5).map((p: any) => ({

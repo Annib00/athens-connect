@@ -42,7 +42,7 @@ const Navigation = () => {
   const isEventPageActive = eventPages.includes(location.pathname);
 
   const mainNavItems = [
-    { to: "/", label: "Αρχική", icon: Home },
+    { to: "/home", label: "Αρχική", icon: Home },
     { to: "/rewards", label: "Ανταμοιβές", icon: Award },
     { to: "/profile", label: "Προφίλ", icon: User },
     { to: "/settings", label: "Ρυθμίσεις", icon: Settings },

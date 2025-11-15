@@ -249,7 +249,7 @@ const Profile = () => {
                     <Button 
                       variant="link" 
                       className="p-0 h-auto"
-                      onClick={() => navigate("/")}
+                      onClick={() => navigate("/home")}
                     >
                       Εξερευνήστε εκδηλώσεις
                     </Button>

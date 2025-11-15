@@ -27,8 +27,44 @@ const Onboarding = () => {
   useEffect(() => {
     if (!loading && !user) {
       navigate("/auth");
+    } else if (user) {
+      // Load existing interests from database
+      loadExistingInterests();
     }
   }, [user, loading, navigate]);
+
+  const loadExistingInterests = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from("user_interests")
+        .select("category, interest")
+        .eq("user_id", user.id);
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        // Group interests by category
+        const groupedInterests = {
+          volunteerism: [] as string[],
+          entertainment: [] as string[],
+          seminars: [] as string[],
+        };
+
+        data.forEach(item => {
+          const category = item.category as keyof typeof groupedInterests;
+          if (groupedInterests[category]) {
+            groupedInterests[category].push(item.interest);
+          }
+        });
+
+        setInterests(groupedInterests);
+      }
+    } catch (error) {
+      console.error("Error loading interests:", error);
+    }
+  };
 
   const volunteerCategories = [
     "Διανομή τροφίμων",

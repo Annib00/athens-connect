@@ -20,7 +20,6 @@ const Navigation = () => {
 
   const mainNavItems = [
     { to: "/", label: "Αρχική", icon: Home },
-    { to: "/map", label: "Χάρτης Πόλης", icon: Map },
     { to: "/rewards", label: "Ανταμοιβές", icon: Award },
     { to: "/profile", label: "Προφίλ", icon: User },
     { to: "/settings", label: "Ρυθμίσεις", icon: Settings },

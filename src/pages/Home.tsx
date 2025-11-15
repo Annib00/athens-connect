@@ -28,17 +28,17 @@ const Home = () => {
   }, [user]);
 
   const fetchEvents = async () => {
-    // First, fetch user's interests to personalize recommendations
-    let userInterestsList: string[] = [];
+    // First, fetch user's interests and categories to personalize recommendations
+    let userInterests: { category: string; interest: string }[] = [];
     
     if (user) {
       const { data: interestsData } = await supabase
         .from("user_interests")
-        .select("interest")
+        .select("category, interest")
         .eq("user_id", user.id);
       
       if (interestsData && interestsData.length > 0) {
-        userInterestsList = interestsData.map(i => i.interest);
+        userInterests = interestsData;
       }
     }
 
@@ -50,11 +50,41 @@ const Home = () => {
 
     if (eventsData) {
       // If user has interests, sort events by relevance
-      if (userInterestsList.length > 0) {
+      if (userInterests.length > 0) {
         const sortedEvents = eventsData.sort((a, b) => {
-          const aMatches = a.tags?.filter((tag: string) => userInterestsList.includes(tag)).length || 0;
-          const bMatches = b.tags?.filter((tag: string) => userInterestsList.includes(tag)).length || 0;
-          return bMatches - aMatches; // Sort by most matches first
+          // Calculate relevance score for event a
+          let aScore = 0;
+          
+          // Match by category
+          const aCategoryMatches = userInterests.filter(ui => ui.category === a.category).length;
+          aScore += aCategoryMatches * 2; // Category match worth 2 points
+          
+          // Match by tags
+          if (a.tags && Array.isArray(a.tags)) {
+            const userInterestStrings = userInterests.map(ui => ui.interest);
+            const aTagMatches = a.tags.filter((tag: string) => 
+              userInterestStrings.includes(tag)
+            ).length;
+            aScore += aTagMatches * 3; // Exact tag match worth 3 points
+          }
+          
+          // Calculate relevance score for event b
+          let bScore = 0;
+          
+          // Match by category
+          const bCategoryMatches = userInterests.filter(ui => ui.category === b.category).length;
+          bScore += bCategoryMatches * 2;
+          
+          // Match by tags
+          if (b.tags && Array.isArray(b.tags)) {
+            const userInterestStrings = userInterests.map(ui => ui.interest);
+            const bTagMatches = b.tags.filter((tag: string) => 
+              userInterestStrings.includes(tag)
+            ).length;
+            bScore += bTagMatches * 3;
+          }
+          
+          return bScore - aScore; // Sort by highest score first
         });
         setEvents(sortedEvents.slice(0, 6)); // Show top 6 most relevant
       } else {

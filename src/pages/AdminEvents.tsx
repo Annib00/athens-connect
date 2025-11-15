@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Upload, Trash2, Edit } from "lucide-react";
 import { format } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const AdminEvents = () => {
   const { user } = useAuth();
@@ -34,7 +35,40 @@ const AdminEvents = () => {
     location: "",
     points: 10,
     max_participants: null as number | null,
+    tags: [] as string[],
   });
+
+  // Available tags for each category
+  const availableTags = {
+    volunteerism: [
+      "Διανομή τροφίμων",
+      "Δωρεά ρούχων",
+      "Φύτευση δέντρων",
+      "Καθαρισμός πάρκων",
+      "Φροντίδα ζώων",
+      "Υποστήριξη ηλικιωμένων",
+      "Πολιτική προστασία",
+      "Διοργάνωση εθελοντικών εκδηλώσεων",
+    ],
+    entertainment: [
+      "Μπαρ", "Καφετέριες", "Εστιατόρια", "Κινηματογράφος",
+      "Θέατρο", "Ζωντανή μουσική / συναυλίες", "Φεστιβάλ / πολιτιστικές εκδηλώσεις",
+      "Μουσεία", "Εκθέσεις τέχνης", "Τέχνη του δρόμου", "Γυμναστήρια",
+      "Τρέξιμο / ποδηλασία / υπαίθριες δραστηριότητες", "Γιόγκα / Pilates",
+    ],
+    seminars: [
+      "Τεχνολογία / ψηφιακές δεξιότητες",
+      "Επιχειρηματικότητα / startups",
+      "Βιωσιμότητα",
+      "Πολιτισμός / ιστορία",
+      "Γλώσσες",
+      "Φωτογραφία / τέχνες",
+      "Υγεία & ευεξία",
+      "Προγράμματα για παιδιά",
+      "Επαγγελματική ανάπτυξη",
+      "Πρώτες βοήθειες / κοινωνική φροντίδα",
+    ],
+  };
 
   useEffect(() => {
     checkAdminStatus();
@@ -139,6 +173,7 @@ const AdminEvents = () => {
         points: formData.points,
         max_participants: formData.max_participants,
         image_url: imageUrl,
+        tags: formData.tags,
       };
 
       if (editingEvent) {
@@ -191,6 +226,7 @@ const AdminEvents = () => {
       location: event.location,
       points: event.points,
       max_participants: event.max_participants,
+      tags: event.tags || [],
     });
     setImagePreview(event.image_url || "");
     setShowForm(true);
@@ -231,11 +267,21 @@ const AdminEvents = () => {
       location: "",
       points: 10,
       max_participants: null,
+      tags: [],
     });
     setImageFile(null);
     setImagePreview("");
     setEditingEvent(null);
     setShowForm(false);
+  };
+
+  const toggleTag = (tag: string) => {
+    setFormData(prev => ({
+      ...prev,
+      tags: prev.tags.includes(tag)
+        ? prev.tags.filter(t => t !== tag)
+        : [...prev.tags, tag]
+    }));
   };
 
   if (loading || !isAdmin) {
@@ -301,6 +347,27 @@ const AdminEvents = () => {
                       <SelectItem value="seminars">Σεμινάρια</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div>
+                  <Label>Tags (Επιλέξτε τα κατάλληλα)</Label>
+                  <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2 p-4 border rounded-lg max-h-60 overflow-y-auto">
+                    {availableTags[formData.category as keyof typeof availableTags].map((tag) => (
+                      <div key={tag} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`tag-${tag}`}
+                          checked={formData.tags.includes(tag)}
+                          onCheckedChange={() => toggleTag(tag)}
+                        />
+                        <Label htmlFor={`tag-${tag}`} className="text-sm cursor-pointer">
+                          {tag}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Επιλέξτε τα tags που ταιριάζουν με αυτήν την εκδήλωση για καλύτερες personalized προτάσεις
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">

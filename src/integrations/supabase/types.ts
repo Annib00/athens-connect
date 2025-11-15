@@ -61,6 +61,7 @@ export type Database = {
           location: string
           max_participants: number | null
           points: number
+          tags: string[] | null
           title: string
           updated_at: string
         }
@@ -74,6 +75,7 @@ export type Database = {
           location: string
           max_participants?: number | null
           points?: number
+          tags?: string[] | null
           title: string
           updated_at?: string
         }
@@ -87,6 +89,7 @@ export type Database = {
           location?: string
           max_participants?: number | null
           points?: number
+          tags?: string[] | null
           title?: string
           updated_at?: string
         }

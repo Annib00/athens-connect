@@ -1,49 +1,71 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, TrendingUp } from "lucide-react";
-import volunteerImg from "@/assets/volunteer-illustration.jpg";
-import entertainmentImg from "@/assets/entertainment-illustration.jpg";
-import seminarImg from "@/assets/seminar-illustration.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import { format } from "date-fns";
+import { el } from "date-fns/locale";
 
 const Home = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const [events, setEvents] = useState<any[]>([]);
+  const [registrations, setRegistrations] = useState<Set<string>>(new Set());
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       navigate("/auth");
     }
   }, [user, loading, navigate]);
-  const personalizedEvents = [
-    {
-      title: "Καθαρισμός Πάρκου Πεδίου Άρεως",
-      description: "Συμμετοχή σε εθελοντικό καθαρισμό του πάρκου",
-      category: "volunteerism",
-      date: "15 Νοεμβρίου 2025, 10:00",
-      location: "Πάρκο Πεδίου Άρεως",
-      image: volunteerImg,
-    },
-    {
-      title: "Φεστιβάλ Τζαζ Αθήνας",
-      description: "Απολαύστε ζωντανή μουσική από διεθνείς καλλιτέχνες",
-      category: "entertainment",
-      date: "20 Νοεμβρίου 2025, 20:00",
-      location: "Μέγαρο Μουσικής",
-      image: entertainmentImg,
-    },
-    {
-      title: "Σεμινάριο Ψηφιακών Δεξιοτήτων",
-      description: "Βασικές δεξιότητες για την ψηφιακή εποχή",
-      category: "seminars",
-      date: "18 Νοεμβρίου 2025, 18:00",
-      location: "Κέντρο Πολιτισμού",
-      image: seminarImg,
-    },
-  ];
+
+  useEffect(() => {
+    if (user) {
+      fetchEvents();
+      fetchUserProfile();
+    }
+  }, [user]);
+
+  const fetchEvents = async () => {
+    const { data: eventsData } = await supabase
+      .from("events")
+      .select("*")
+      .order("date", { ascending: true })
+      .limit(6);
+
+    if (eventsData) {
+      setEvents(eventsData);
+    }
+
+    // Fetch user registrations
+    if (user) {
+      const { data: registrationsData } = await supabase
+        .from("event_registrations")
+        .select("event_id")
+        .eq("user_id", user.id);
+
+      if (registrationsData) {
+        setRegistrations(new Set(registrationsData.map(r => r.event_id)));
+      }
+    }
+  };
+
+  const fetchUserProfile = async () => {
+    if (!user) return;
+    
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (data) {
+      setUserProfile(data);
+    }
+  };
 
   const exploreCategories = [
     { name: "Πολιτισμός", count: 12 },
@@ -65,10 +87,26 @@ const Home = () => {
             </p>
           </div>
 
-          <h2 className="text-2xl font-bold mb-6">Οι Προτάσεις Μου</h2>
+          <h2 className="text-2xl font-bold mb-6">Προτεινόμενες Εκδηλώσεις</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {personalizedEvents.map((event, index) => (
-              <EventCard key={index} {...event} />
+            {events.map((event) => (
+              <EventCard
+                key={event.id}
+                id={event.id}
+                title={event.title}
+                description={event.description}
+                category={event.category}
+                date={format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })}
+                location={event.location}
+                image={event.image_url}
+                points={event.points}
+                max_participants={event.max_participants}
+                isRegistered={registrations.has(event.id)}
+                onRegistrationChange={() => {
+                  fetchEvents();
+                  fetchUserProfile();
+                }}
+              />
             ))}
           </div>
         </section>
@@ -99,7 +137,7 @@ const Home = () => {
                   <div>
                     <CardTitle>Πόντοι σας</CardTitle>
                     <CardDescription className="text-2xl font-bold text-foreground mt-1">
-                      250 πόντοι
+                      {userProfile?.points || 0} πόντοι
                     </CardDescription>
                   </div>
                 </div>

@@ -1,16 +1,42 @@
+import { useEffect, useState } from "react";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
-import volunteerImg from "@/assets/volunteer-illustration.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { format } from "date-fns";
+import { el } from "date-fns/locale";
 
 const Volunteerism = () => {
-  const events = Array(6).fill(null).map((_, i) => ({
-    title: `Εθελοντική Δράση ${i + 1}`,
-    description: "Συμμετοχή σε εθελοντική δράση για την κοινότητα",
-    category: "volunteerism",
-    date: `${15 + i} Νοεμβρίου 2025`,
-    location: "Αθήνα",
-    image: volunteerImg,
-  }));
+  const { user } = useAuth();
+  const [events, setEvents] = useState<any[]>([]);
+  const [registrations, setRegistrations] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetchEvents();
+  }, [user]);
+
+  const fetchEvents = async () => {
+    const { data: eventsData } = await supabase
+      .from("events")
+      .select("*")
+      .eq("category", "volunteerism")
+      .order("date", { ascending: true });
+
+    if (eventsData) {
+      setEvents(eventsData);
+    }
+
+    if (user) {
+      const { data: registrationsData } = await supabase
+        .from("event_registrations")
+        .select("event_id")
+        .eq("user_id", user.id);
+
+      if (registrationsData) {
+        setRegistrations(new Set(registrationsData.map(r => r.event_id)));
+      }
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -18,8 +44,21 @@ const Volunteerism = () => {
       <div className="container mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold mb-8">Εθελοντισμός</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event, index) => (
-            <EventCard key={index} {...event} />
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              id={event.id}
+              title={event.title}
+              description={event.description}
+              category={event.category}
+              date={format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })}
+              location={event.location}
+              image={event.image_url}
+              points={event.points}
+              max_participants={event.max_participants}
+              isRegistered={registrations.has(event.id)}
+              onRegistrationChange={fetchEvents}
+            />
           ))}
         </div>
       </div>

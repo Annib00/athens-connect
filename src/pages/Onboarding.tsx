@@ -26,7 +26,7 @@ const Onboarding = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate("/auth");
+      navigate("/");
     } else if (user) {
       // Load existing interests from database
       loadExistingInterests();

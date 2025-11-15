@@ -82,7 +82,7 @@ const AdminEvents = () => {
 
   const checkAdminStatus = async () => {
     if (!user) {
-      navigate("/auth");
+      navigate("/");
       return;
     }
 

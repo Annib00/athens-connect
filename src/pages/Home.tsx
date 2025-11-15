@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
+import ShopRecommendationChat from "@/components/ShopRecommendationChat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Award, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -139,6 +140,10 @@ const Home = () => {
             <p className="text-xl opacity-90">
               Ανακάλυψε εκδηλώσεις προσαρμοσμένες στα ενδιαφέροντά σου
             </p>
+          </div>
+
+          <div className="mb-8">
+            <ShopRecommendationChat municipality={userProfile?.municipality || "Δήμος Αθηναίων"} />
           </div>
 
           <h2 className="text-2xl font-bold mb-6">Προτεινόμενες Εκδηλώσεις</h2>

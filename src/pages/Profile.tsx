@@ -184,7 +184,7 @@ const Profile = () => {
             <Card>
               <CardHeader>
                 <CardTitle>Στατιστικά Συμμετοχών</CardTitle>
-                <CardDescription>Ο αριθμός των εκδηλώσεων που έχετε κάνει κράτηση</CardDescription>
+                <CardDescription>Ο αριθμός των κατηγοριών που έχετε κάνει κράτηση</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-center p-8">
@@ -193,8 +193,8 @@ const Profile = () => {
                       {history.length}
                     </div>
                     <p className="text-lg text-muted-foreground">
-                      {history.length === 0 ? 'Καμία εκδήλωση ακόμα' : 
-                       history.length === 1 ? 'Εκδήλωση' : 'Εκδηλώσεις'}
+                      {history.length === 0 ? 'Καμία κατηγορία ακόμα' : 
+                       history.length === 1 ? 'Κατηγορία' : 'Κατηγορίες'}
                     </p>
                   </div>
                 </div>
@@ -240,8 +240,8 @@ const Profile = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Οι Εκδηλώσεις μου</CardTitle>
-                <CardDescription>Εκδηλώσεις στις οποίες έχετε κάνει κράτηση</CardDescription>
+                <CardTitle>Οι Κατηγορίες μου</CardTitle>
+                <CardDescription>Κατηγορίες στις οποίες έχετε κάνει κράτηση</CardDescription>
               </CardHeader>
               <CardContent>
                 {history.length > 0 ? (
@@ -266,12 +266,12 @@ const Profile = () => {
                 ) : (
                   <div className="text-center py-8">
                     <p className="text-muted-foreground mb-4">
-                      Δεν έχετε κάνει κράτηση σε εκδηλώσεις ακόμα.
+                      Δεν έχετε κάνει κράτηση σε κατηγορίες ακόμα.
                     </p>
                     <Button 
                       onClick={() => navigate("/home")}
                     >
-                      Εξερευνήστε Εκδηλώσεις
+                      Εξερευνήστε Κατηγορίες
                     </Button>
                   </div>
                 )}

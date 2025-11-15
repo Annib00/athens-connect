@@ -28,11 +28,32 @@ const Home = () => {
   }, [user]);
 
   const fetchEvents = async () => {
-    const { data: eventsData } = await supabase
+    // First, fetch user's interests to personalize recommendations
+    let userInterestCategories: string[] = [];
+    
+    if (user) {
+      const { data: interestsData } = await supabase
+        .from("user_interests")
+        .select("category")
+        .eq("user_id", user.id);
+      
+      if (interestsData && interestsData.length > 0) {
+        userInterestCategories = [...new Set(interestsData.map(i => i.category))];
+      }
+    }
+
+    // Fetch events, prioritizing user's interests
+    let eventsQuery = supabase
       .from("events")
       .select("*")
-      .order("date", { ascending: true })
-      .limit(6);
+      .order("date", { ascending: true });
+
+    // If user has interests, prioritize those categories
+    if (userInterestCategories.length > 0) {
+      eventsQuery = eventsQuery.in("category", userInterestCategories);
+    }
+
+    const { data: eventsData } = await eventsQuery.limit(6);
 
     if (eventsData) {
       setEvents(eventsData);
@@ -79,9 +100,11 @@ const Home = () => {
       <div className="container mx-auto px-4 py-8">
         <section className="mb-12">
           <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-2xl p-8 mb-8">
-            <h1 className="text-4xl font-bold mb-4">Καλώς ήρθατε στην Αθήνα Μαζί!</h1>
+            <h1 className="text-4xl font-bold mb-4">
+              Γεια σου{userProfile ? `, ${userProfile.first_name}` : ''}!
+            </h1>
             <p className="text-xl opacity-90">
-              Ανακαλύψτε εκδηλώσεις και δραστηριότητες προσαρμοσμένες στα ενδιαφέροντά σας
+              Ανακάλυψε εκδηλώσεις προσαρμοσμένες στα ενδιαφέροντά σου
             </p>
           </div>
 

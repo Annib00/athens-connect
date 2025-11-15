@@ -183,6 +183,26 @@ const Profile = () => {
           <div className="md:col-span-2 space-y-6">
             <Card>
               <CardHeader>
+                <CardTitle>Στατιστικά Συμμετοχών</CardTitle>
+                <CardDescription>Ο αριθμός των εκδηλώσεων που έχετε κάνει κράτηση</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center justify-center p-8">
+                  <div className="text-center">
+                    <div className="text-6xl font-bold text-primary mb-2">
+                      {history.length}
+                    </div>
+                    <p className="text-lg text-muted-foreground">
+                      {history.length === 0 ? 'Καμία εκδήλωση ακόμα' : 
+                       history.length === 1 ? 'Εκδήλωση' : 'Εκδηλώσεις'}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Τα Ενδιαφέροντά μου</CardTitle>
                   <Button 
@@ -220,8 +240,8 @@ const Profile = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Ιστορικό Συμμετοχών</CardTitle>
-                <CardDescription>Οι πρόσφατες δραστηριότητές σας</CardDescription>
+                <CardTitle>Οι Εκδηλώσεις μου</CardTitle>
+                <CardDescription>Εκδηλώσεις στις οποίες έχετε κάνει κράτηση</CardDescription>
               </CardHeader>
               <CardContent>
                 {history.length > 0 ? (
@@ -229,12 +249,12 @@ const Profile = () => {
                     {history.map((item) => (
                       <div
                         key={item.event_id}
-                        className="flex items-center justify-between p-4 rounded-lg bg-secondary/50"
+                        className="flex items-center justify-between p-4 rounded-lg bg-secondary/50 hover:bg-secondary/70 transition-colors"
                       >
                         <div>
                           <p className="font-medium">{item.events.title}</p>
                           <p className="text-sm text-muted-foreground">
-                            {format(new Date(item.registered_at), "d MMM yyyy", { locale: el })}
+                            Κράτηση: {format(new Date(item.registered_at), "d MMM yyyy", { locale: el })}
                           </p>
                         </div>
                         <Badge className="bg-success/10 text-success">
@@ -244,39 +264,17 @@ const Profile = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-sm">
-                    Δεν έχετε συμμετάσχει σε εκδηλώσεις ακόμα.{" "}
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-4">
+                      Δεν έχετε κάνει κράτηση σε εκδηλώσεις ακόμα.
+                    </p>
                     <Button 
-                      variant="link" 
-                      className="p-0 h-auto"
                       onClick={() => navigate("/home")}
                     >
-                      Εξερευνήστε εκδηλώσεις
+                      Εξερευνήστε Εκδηλώσεις
                     </Button>
-                  </p>
+                  </div>
                 )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Στατιστικά</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <p className="text-3xl font-bold text-primary">12</p>
-                    <p className="text-sm text-muted-foreground">Εκδηλώσεις</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-success">8</p>
-                    <p className="text-sm text-muted-foreground">Εθελοντισμός</p>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-bold text-accent">5</p>
-                    <p className="text-sm text-muted-foreground">Σεμινάρια</p>
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>

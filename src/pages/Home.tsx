@@ -29,34 +29,37 @@ const Home = () => {
 
   const fetchEvents = async () => {
     // First, fetch user's interests to personalize recommendations
-    let userInterestCategories: string[] = [];
+    let userInterestsList: string[] = [];
     
     if (user) {
       const { data: interestsData } = await supabase
         .from("user_interests")
-        .select("category")
+        .select("interest")
         .eq("user_id", user.id);
       
       if (interestsData && interestsData.length > 0) {
-        userInterestCategories = [...new Set(interestsData.map(i => i.category))];
+        userInterestsList = interestsData.map(i => i.interest);
       }
     }
 
-    // Fetch events, prioritizing user's interests
-    let eventsQuery = supabase
+    // Fetch all events
+    const { data: eventsData } = await supabase
       .from("events")
       .select("*")
       .order("date", { ascending: true });
 
-    // If user has interests, prioritize those categories
-    if (userInterestCategories.length > 0) {
-      eventsQuery = eventsQuery.in("category", userInterestCategories);
-    }
-
-    const { data: eventsData } = await eventsQuery.limit(6);
-
     if (eventsData) {
-      setEvents(eventsData);
+      // If user has interests, sort events by relevance
+      if (userInterestsList.length > 0) {
+        const sortedEvents = eventsData.sort((a, b) => {
+          const aMatches = a.tags?.filter((tag: string) => userInterestsList.includes(tag)).length || 0;
+          const bMatches = b.tags?.filter((tag: string) => userInterestsList.includes(tag)).length || 0;
+          return bMatches - aMatches; // Sort by most matches first
+        });
+        setEvents(sortedEvents.slice(0, 6)); // Show top 6 most relevant
+      } else {
+        setEvents(eventsData.slice(0, 6));
+      }
     }
 
     // Fetch user registrations

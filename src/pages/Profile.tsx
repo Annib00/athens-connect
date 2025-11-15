@@ -64,9 +64,20 @@ const Profile = () => {
         .from("profiles")
         .select("*")
         .eq("id", user.id)
-        .single();
+        .maybeSingle();
 
       if (profileError) throw profileError;
+      
+      if (!profileData) {
+        // Profile doesn't exist, redirect to onboarding
+        toast({
+          title: "Συμπλήρωση Προφίλ",
+          description: "Παρακαλώ συμπληρώστε τα στοιχεία σας",
+        });
+        navigate("/onboarding");
+        return;
+      }
+      
       setProfile(profileData);
 
       // Fetch interests

@@ -23,28 +23,55 @@ serve(async (req) => {
     }
 
     // Get location coordinates for the municipality
+    // Extract city name from municipality (e.g., "Δήμος Αθηναίων" -> "Αθήνα")
+    const cityName = municipality.includes('Αθηναίων') ? 'Athens' : 
+                     municipality.includes('Θεσσαλονίκης') ? 'Thessaloniki' : 
+                     municipality.replace('Δήμος ', '');
+    
     const locationResponse = await fetch(
-      `https://us1.locationiq.com/v1/search?key=${LOCATIONIQ_API_KEY}&q=${encodeURIComponent(municipality)},Greece&format=json&limit=1`
+      `https://us1.locationiq.com/v1/search?key=${LOCATIONIQ_API_KEY}&q=${encodeURIComponent(cityName)},Greece&format=json&limit=1`
     );
+    
+    if (!locationResponse.ok) {
+      console.error('LocationIQ API error:', locationResponse.status);
+      throw new Error('Failed to fetch location data');
+    }
+    
     const locationData = await locationResponse.json();
+    console.log('Location data:', locationData);
     
     if (!locationData || locationData.length === 0) {
+      console.error('No location found for:', cityName);
       throw new Error('Municipality not found');
     }
 
     const { lat, lon } = locationData[0];
+    console.log('Coordinates:', lat, lon);
 
     // Get weather data
     const weatherResponse = await fetch(
       `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=el`
     );
+    
+    if (!weatherResponse.ok) {
+      console.error('Weather API error:', weatherResponse.status);
+      throw new Error('Failed to fetch weather data');
+    }
+    
     const weatherData = await weatherResponse.json();
+    console.log('Weather data:', weatherData);
 
     // Search for nearby places (cafes, restaurants, bars)
     const placesResponse = await fetch(
       `https://us1.locationiq.com/v1/nearby?key=${LOCATIONIQ_API_KEY}&lat=${lat}&lon=${lon}&tag=amenity:cafe,amenity:restaurant,amenity:bar&format=json&radius=2000`
     );
+    
+    if (!placesResponse.ok) {
+      console.error('Places API error:', placesResponse.status);
+    }
+    
     const placesData = await placesResponse.json();
+    console.log('Places found:', placesData?.length || 0);
 
     // Get current time info
     const now = new Date();

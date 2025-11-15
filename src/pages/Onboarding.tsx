@@ -151,7 +151,7 @@ const Onboarding = () => {
         description: "Τα ενδιαφέροντά σας αποθηκεύτηκαν",
       });
 
-      navigate("/");
+      navigate("/home");
     } catch (error: any) {
       toast({
         title: "Σφάλμα",
@@ -178,7 +178,7 @@ const Onboarding = () => {
   };
 
   const handleSkip = () => {
-    navigate("/");
+    navigate("/home");
   };
 
   const getStepContent = () => {

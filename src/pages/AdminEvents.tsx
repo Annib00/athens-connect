@@ -99,7 +99,7 @@ const AdminEvents = () => {
         description: "Μόνο διαχειριστές μπορούν να δουν αυτή τη σελίδα",
         variant: "destructive",
       });
-      navigate("/");
+      navigate("/home");
       return;
     }
 

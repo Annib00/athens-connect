@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { NavLink } from "@/components/NavLink";
-import { Home, Users, Music, BookOpen, Map, Award, User, Settings, LogOut, Calendar } from "lucide-react";
+import { Home, Users, Music, BookOpen, Map, Award, User, Settings, LogOut, Calendar, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,11 +10,33 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNavigate, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 const Navigation = () => {
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    checkAdminStatus();
+  }, [user]);
+
+  const checkAdminStatus = async () => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    setIsAdmin(!!data);
+  };
 
   const eventPages = ["/volunteerism", "/entertainment", "/seminars"];
   const isEventPageActive = eventPages.includes(location.pathname);
@@ -104,6 +127,17 @@ const Navigation = () => {
                 </NavLink>
               );
             })}
+            
+            {isAdmin && (
+              <NavLink
+                to="/admin/events"
+                className="flex items-center space-x-2 px-4 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                activeClassName="text-primary bg-secondary font-medium"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Admin</span>
+              </NavLink>
+            )}
             
             <Button
               variant="ghost"

@@ -48,30 +48,40 @@ serve(async (req) => {
     const { lat, lon } = locationData[0];
     console.log('Coordinates:', lat, lon);
 
-    // Get weather data
-    const weatherResponse = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=el`
-    );
-    
-    if (!weatherResponse.ok) {
-      console.error('Weather API error:', weatherResponse.status);
-      throw new Error('Failed to fetch weather data');
+    // Get weather data (optional - if it fails, continue without it)
+    let weatherData = null;
+    try {
+      const weatherResponse = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}&units=metric&lang=el`
+      );
+      
+      if (weatherResponse.ok) {
+        weatherData = await weatherResponse.json();
+        console.log('Weather data:', weatherData);
+      } else {
+        const errorText = await weatherResponse.text();
+        console.error('Weather API error:', weatherResponse.status, errorText);
+      }
+    } catch (error) {
+      console.error('Weather API fetch failed:', error);
     }
-    
-    const weatherData = await weatherResponse.json();
-    console.log('Weather data:', weatherData);
 
     // Search for nearby places (cafes, restaurants, bars)
-    const placesResponse = await fetch(
-      `https://us1.locationiq.com/v1/nearby?key=${LOCATIONIQ_API_KEY}&lat=${lat}&lon=${lon}&tag=amenity:cafe,amenity:restaurant,amenity:bar&format=json&radius=2000`
-    );
-    
-    if (!placesResponse.ok) {
-      console.error('Places API error:', placesResponse.status);
+    let placesData = [];
+    try {
+      const placesResponse = await fetch(
+        `https://us1.locationiq.com/v1/nearby?key=${LOCATIONIQ_API_KEY}&lat=${lat}&lon=${lon}&tag=amenity:cafe,amenity:restaurant,amenity:bar&format=json&radius=2000`
+      );
+      
+      if (placesResponse.ok) {
+        placesData = await placesResponse.json();
+        console.log('Places found:', placesData?.length || 0);
+      } else {
+        console.error('Places API error:', placesResponse.status);
+      }
+    } catch (error) {
+      console.error('Places API fetch failed:', error);
     }
-    
-    const placesData = await placesResponse.json();
-    console.log('Places found:', placesData?.length || 0);
 
     // Get current time info
     const now = new Date();
@@ -79,14 +89,22 @@ serve(async (req) => {
     const timeOfDay = hour < 12 ? 'πρωί' : hour < 17 ? 'μεσημέρι' : hour < 21 ? 'απόγευμα' : 'βράδυ';
 
     // Prepare context for AI
+    const weatherInfo = weatherData 
+      ? `Καιρός: ${weatherData.weather[0].description}, Θερμοκρασία: ${weatherData.main.temp}°C`
+      : 'Πληροφορίες καιρού μη διαθέσιμες';
+    
+    const placesInfo = placesData.length > 0 
+      ? `Διαθέσιμα μαγαζιά στην περιοχή: ${placesData.slice(0, 10).map((p: any) => p.name || p.address?.name || 'Μαγαζί').join(', ')}`
+      : 'Πρότεινε γενικές κατηγορίες μαγαζιών στην περιοχή (καφετέριες, εστιατόρια, μπαρ)';
+
     const systemPrompt = `Είσαι ένας έξυπνος βοηθός που προτείνει μαγαζιά (καφετέριες, εστιατόρια, μπαρ) στον Δήμο ${municipality}.
     
 Πληροφορίες που έχεις:
 - Ώρα ημέρας: ${timeOfDay} (${hour}:00)
-- Καιρός: ${weatherData.weather[0].description}, Θερμοκρασία: ${weatherData.main.temp}°C
-- Διαθέσιμα μαγαζιά στην περιοχή: ${placesData.slice(0, 10).map((p: any) => p.name || p.address?.name || 'Μαγαζί').join(', ')}
+- ${weatherInfo}
+- ${placesInfo}
 
-Δίνε σύντομες, φιλικές προτάσεις βάσει του καιρού και της ώρας. Πρότεινε συγκεκριμένα μαγαζιά από τη λίστα.`;
+Δίνε σύντομες, φιλικές προτάσεις βάσει του καιρού και της ώρας. ${placesData.length > 0 ? 'Πρότεινε συγκεκριμένα μαγαζιά από τη λίστα.' : ''}`;
 
     // Call Lovable AI for personalized recommendation
     const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
@@ -117,11 +135,11 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         recommendation,
-        weather: {
+        weather: weatherData ? {
           description: weatherData.weather[0].description,
           temp: weatherData.main.temp,
           icon: weatherData.weather[0].icon,
-        },
+        } : null,
         timeOfDay,
         nearbyPlaces: placesData.slice(0, 5).map((p: any) => ({
           name: p.name || p.address?.name || 'Μαγαζί',

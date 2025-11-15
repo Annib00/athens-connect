@@ -152,7 +152,11 @@ export const EventDetailsDialog = ({
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Calendar className="w-4 h-4" />
-            <span>{format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })}</span>
+            <span>
+              {event.date && new Date(event.date).toString() !== 'Invalid Date'
+                ? format(new Date(event.date), "PPP 'στις' HH:mm", { locale: el })
+                : 'Ημερομηνία μη διαθέσιμη'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">

@@ -128,6 +128,31 @@ serve(async (req) => {
       console.error('AI API error:', aiResponse.status, errorText);
       
       // Handle specific error codes
+      if (aiResponse.status === 402) {
+        return new Response(
+          JSON.stringify({
+            error: 'insufficient_balance',
+            message: 'Το DeepSeek API key δεν έχει αρκετό υπόλοιπο. Παρακαλώ προσθέστε credits ή χρησιμοποιήστε άλλο key.',
+            recommendation: `Συγγνώμη, δεν μπορώ να σου δώσω AI προτάσεις αυτή τη στιγμή λόγω έλλειψης υπολοίπου στο DeepSeek API. 
+
+Ωστόσο, βάσει των στοιχείων που έχω:
+- Ώρα: ${timeOfDay}
+- ${weatherInfo}
+
+${placesData.length > 0 ? `Κοντινά μαγαζιά: ${placesData.slice(0, 5).map((p: any) => p.name || p.address?.name).join(', ')}` : 'Δεν βρέθηκαν κοντινά μαγαζιά.'}`,
+            weather: weatherData ? {
+              description: weatherData.weather[0].description,
+              temp: weatherData.main.temp,
+              icon: weatherData.weather[0].icon,
+            } : null,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200,
+          }
+        );
+      }
+      
       if (aiResponse.status === 429) {
         return new Response(
           JSON.stringify({

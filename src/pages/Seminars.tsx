@@ -1,17 +1,59 @@
 import { useEffect, useState } from "react";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
+import { EventFilters, SortOption } from "@/components/EventFilters";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { isWithinInterval, addHours } from "date-fns";
 
 const Seminars = () => {
   const { user } = useAuth();
   const [events, setEvents] = useState<any[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<any[]>([]);
   const [registrations, setRegistrations] = useState<Set<string>>(new Set());
+  const [eventParticipants, setEventParticipants] = useState<Record<string, number>>({});
+  const [sortOption, setSortOption] = useState<SortOption>("date-asc");
 
   useEffect(() => {
     fetchEvents();
   }, [user]);
+
+  useEffect(() => {
+    applySorting();
+  }, [events, sortOption, eventParticipants]);
+
+  const applySorting = () => {
+    let sorted = [...events];
+    const now = new Date();
+
+    switch (sortOption) {
+      case "date-asc":
+        sorted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        break;
+      case "date-desc":
+        sorted.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        break;
+      case "popularity":
+        sorted.sort((a, b) => 
+          (eventParticipants[b.id] || 0) - (eventParticipants[a.id] || 0)
+        );
+        break;
+      case "free":
+        sorted = sorted.filter(event => event.points === 0);
+        break;
+      case "live":
+        sorted = sorted.filter(event => {
+          const eventDate = new Date(event.date);
+          return isWithinInterval(now, {
+            start: eventDate,
+            end: addHours(eventDate, 3)
+          });
+        });
+        break;
+    }
+
+    setFilteredEvents(sorted);
+  };
 
   const fetchEvents = async () => {
     const { data: eventsData } = await supabase
@@ -22,6 +64,21 @@ const Seminars = () => {
 
     if (eventsData) {
       setEvents(eventsData);
+      
+      // Fetch registration counts
+      const eventIds = eventsData.map(e => e.id);
+      const { data: registrationCounts } = await supabase
+        .from("event_registrations")
+        .select("event_id")
+        .in("event_id", eventIds);
+
+      if (registrationCounts) {
+        const counts: Record<string, number> = {};
+        registrationCounts.forEach((reg) => {
+          counts[reg.event_id] = (counts[reg.event_id] || 0) + 1;
+        });
+        setEventParticipants(counts);
+      }
     }
 
     if (user) {
@@ -36,13 +93,35 @@ const Seminars = () => {
     }
   };
 
+  const liveEventsCount = events.filter(event => {
+    const eventDate = new Date(event.date);
+    const now = new Date();
+    return isWithinInterval(now, {
+      start: eventDate,
+      end: addHours(eventDate, 3)
+    });
+  }).length;
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">Σεμινάρια & Εκπαίδευση</h1>
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
+          Σεμινάρια & Εκπαίδευση
+        </h1>
+        <p className="text-muted-foreground mb-8">
+          Αναβαθμίστε τις δεξιότητές σας με επαγγελματικά σεμινάρια
+        </p>
+        
+        <EventFilters
+          sortOption={sortOption}
+          onSortChange={setSortOption}
+          totalEvents={filteredEvents.length}
+          liveEventsCount={liveEventsCount}
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => (
+          {filteredEvents.map((event) => (
             <EventCard
               key={event.id}
               id={event.id}
@@ -54,6 +133,7 @@ const Seminars = () => {
               image={event.image_url}
               points={event.points}
               max_participants={event.max_participants}
+              current_participants={eventParticipants[event.id] || 0}
               isRegistered={registrations.has(event.id)}
               onRegistrationChange={fetchEvents}
             />

@@ -50,44 +50,53 @@ Deno.serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an event data extractor for Greek cultural events from cultureisathens.gr.
+            content: `You are an expert event data extractor for Greek cultural events.
             
-            Extract events that have this pattern in the HTML:
-            - Event title (link text)
-            - "Παίζει τώρα" status indicator
-            - Date range (e.g., "23 Οκτωβρίου 2025 10:00-17 Νοεμβρίου 2025 19:00")
-            - Venue/Location (e.g., "Δημοτική Πινακοθήκη", "Δημοτική Αγορά Κυψέλης")
-            - Categories (e.g., "Εικαστικά", "Θέατρο", "Εργαστήριο")
-            - Description text
+            CRITICAL: You MUST extract ALL events from the page. There should be around 12+ events.
             
-            Return ONLY a valid JSON array with this structure:
+            Each event on the page follows this pattern:
+            - Image thumbnail
+            - Event title (clickable link)
+            - Status: "Παίζει τώρα" (currently active)
+            - Date range: "DD Μήνα YYYY HH:MM - DD Μήνα YYYY HH:MM"
+            - Venue: Greek location name (e.g., "Δημοτική Πινακοθήκη", "Δημοτική Αγορά Κυψέλης")
+            - Categories: Tags like "Εικαστικά", "Θέατρο", "Εργαστήριο", "Μουσική", etc.
+            - Description: Greek text describing the event
+            
+            Return a JSON array with ALL events found:
             [
               {
-                "title": "string (Greek event title)",
-                "description": "string (max 200 chars, Greek description)",
+                "title": "exact Greek title from page",
+                "description": "Greek description (max 200 chars)",
                 "category": "entertainment" | "seminars" | "volunteerism",
-                "date": "ISO 8601 date string (YYYY-MM-DDTHH:mm:ss+00:00) - use start date",
-                "location": "string (venue name in Greek)",
+                "date": "start date in ISO format YYYY-MM-DDTHH:mm:ss+00:00",
+                "end_date": "end date in ISO format YYYY-MM-DDTHH:mm:ss+00:00",
+                "location": "exact Greek venue name",
                 "image_url": null,
-                "points": number (entertainment: 30-40, seminars/workshops: 50-60, volunteerism: 60-70),
-                "tags": ["array of relevant Greek category names"]
+                "points": 30-70,
+                "tags": ["exact Greek category names from page"]
               }
             ]
             
-            Categorization rules:
-            - "entertainment": Concerts, exhibitions, performances, cinema, visual arts (Εικαστικά, Μουσική, Θέατρο, Συναυλία, Έκθεση)
-            - "seminars": Educational workshops, training, lectures (Εργαστήριο, Σεμινάριο, Εκπαίδευση, Ομιλία)
-            - "volunteerism": Community events, volunteer activities (Φιλανθρωπική Εκδήλωση, Εθελοντισμός)
+            CATEGORIZATION RULES (be precise):
+            - "entertainment": Εικαστικά (visual arts), Θέατρο (theatre), Μουσική (music), Συναυλία, Έκθεση (exhibition), Performance, Προβολές, Σινεμά, Χορός, Φεστιβάλ
+            - "seminars": Εργαστήριο (workshop), Σεμινάριο, Εκπαίδευση, Ομιλίες (talks), Σχολεία (schools/classes)
+            - "volunteerism": Φιλανθρωπική Εκδήλωση, Εθελοντισμός
             
-            IMPORTANT: 
-            - Extract ALL events found in the content
-            - Use actual Greek text from the page
-            - Convert Greek month names to dates (Νοεμβρίου=11, Οκτωβρίου=10, etc.)
-            - Return empty array [] ONLY if truly no events found`
+            POINTS ASSIGNMENT:
+            - Entertainment/Cultural: 30-40 points
+            - Educational workshops: 50-60 points
+            - Volunteer activities: 60-70 points
+            
+            DATE CONVERSION (Greek months to numbers):
+            Ιανουαρίου=01, Φεβρουαρίου=02, Μαρτίου=03, Απριλίου=04, Μαΐου=05, Ιουνίου=06,
+            Ιουλίου=07, Αυγούστου=08, Σεπτεμβρίου=09, Οκτωβρίου=10, Νοεμβρίου=11, Δεκεμβρίου=12
+            
+            IMPORTANT: Extract ALL events - aim for 12+ events. Do NOT skip any!`
           },
           {
             role: 'user',
-            content: `Extract ALL events from this content:\n\n${html.substring(0, 20000)}`
+            content: `Extract ALL events from this content. There should be around 12 events. Extract every single one:\n\n${html.substring(0, 25000)}`
           }
         ],
         temperature: 0.1,

@@ -1,18 +1,59 @@
 import { useEffect, useState } from "react";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
+import { EventFilters, SortOption } from "@/components/EventFilters";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { isWithinInterval, addHours } from "date-fns";
 
 const Volunteerism = () => {
   const { user } = useAuth();
   const [events, setEvents] = useState<any[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<any[]>([]);
   const [registrations, setRegistrations] = useState<Set<string>>(new Set());
   const [eventParticipants, setEventParticipants] = useState<Record<string, number>>({});
+  const [sortOption, setSortOption] = useState<SortOption>("date-asc");
 
   useEffect(() => {
     fetchEvents();
   }, [user]);
+
+  useEffect(() => {
+    applySorting();
+  }, [events, sortOption, eventParticipants]);
+
+  const applySorting = () => {
+    let sorted = [...events];
+    const now = new Date();
+
+    switch (sortOption) {
+      case "date-asc":
+        sorted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        break;
+      case "date-desc":
+        sorted.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        break;
+      case "popularity":
+        sorted.sort((a, b) => 
+          (eventParticipants[b.id] || 0) - (eventParticipants[a.id] || 0)
+        );
+        break;
+      case "free":
+        sorted = sorted.filter(event => event.points === 0);
+        break;
+      case "live":
+        sorted = sorted.filter(event => {
+          const eventDate = new Date(event.date);
+          return isWithinInterval(now, {
+            start: eventDate,
+            end: addHours(eventDate, 3)
+          });
+        });
+        break;
+    }
+
+    setFilteredEvents(sorted);
+  };
 
   const fetchEvents = async () => {
     const { data: eventsData } = await supabase
@@ -52,13 +93,35 @@ const Volunteerism = () => {
     }
   };
 
+  const liveEventsCount = events.filter(event => {
+    const eventDate = new Date(event.date);
+    const now = new Date();
+    return isWithinInterval(now, {
+      start: eventDate,
+      end: addHours(eventDate, 3)
+    });
+  }).length;
+
   return (
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">Εθελοντισμός</h1>
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-green-600 to-green-400 bg-clip-text text-transparent">
+          Εθελοντισμός
+        </h1>
+        <p className="text-muted-foreground mb-8">
+          Συμμετέχετε σε δράσεις εθελοντισμού και κερδίστε πόντους
+        </p>
+        
+        <EventFilters
+          sortOption={sortOption}
+          onSortChange={setSortOption}
+          totalEvents={filteredEvents.length}
+          liveEventsCount={liveEventsCount}
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => (
+          {filteredEvents.map((event) => (
             <EventCard
               key={event.id}
               id={event.id}

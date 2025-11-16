@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin, Users, Award } from "lucide-react";
 import { EventDetailsDialog } from "./EventDetailsDialog";
-import { format } from "date-fns";
+import { format, isWithinInterval, addHours } from "date-fns";
 import { el } from "date-fns/locale";
 
 interface EventCardProps {
@@ -49,23 +49,51 @@ const EventCard = ({
 }: EventCardProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   
+  const eventDate = new Date(date);
+  const now = new Date();
+  
+  // Check if event is live (happening now - within event time + 3 hours)
+  const isLive = isWithinInterval(now, {
+    start: eventDate,
+    end: addHours(eventDate, 3)
+  });
+  
   // Format date for display in card
-  const formattedDate = format(new Date(date), "PPP 'στις' HH:mm", { locale: el });
+  const formattedDate = format(eventDate, "PPP 'στις' HH:mm", { locale: el });
 
   return (
     <>
       <Card 
-        className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+        className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer group relative"
         onClick={() => setDialogOpen(true)}
       >
-        {image && (
-          <div className="h-48 overflow-hidden">
-            <img src={image} alt={title} className="w-full h-full object-cover" />
+        {isLive && (
+          <div className="absolute top-2 left-2 z-10">
+            <Badge className="bg-red-500 hover:bg-red-600 animate-pulse">
+              <div className="w-2 h-2 rounded-full bg-white mr-1" />
+              Live
+            </Badge>
+          </div>
+        )}
+        {image ? (
+          <div className="h-48 overflow-hidden relative">
+            <img 
+              src={image} 
+              alt={title} 
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          </div>
+        ) : (
+          <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+            <span className="text-4xl">{categoryLabels[category][0]}</span>
           </div>
         )}
         <CardHeader>
           <div className="flex items-start justify-between gap-2 mb-2">
-            <CardTitle className="text-xl">{title}</CardTitle>
+            <CardTitle className="text-xl group-hover:text-primary transition-colors">
+              {title}
+            </CardTitle>
             <Badge className={categoryColors[category]}>
               {categoryLabels[category]}
             </Badge>
@@ -73,14 +101,27 @@ const EventCard = ({
           <CardDescription className="line-clamp-2">{description}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
+          <div className="space-y-3 text-sm">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <Calendar className="w-4 h-4" />
               <span>{formattedDate}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <MapPin className="w-4 h-4" />
-              <span>{location}</span>
+              <span className="line-clamp-1">{location}</span>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-border">
+              <div className="flex items-center gap-2 text-primary font-semibold">
+                <Award className="w-4 h-4" />
+                <span>{points} πόντοι</span>
+              </div>
+              <div className="flex items-center gap-2 text-foreground font-semibold">
+                <Users className="w-4 h-4" />
+                <span>{current_participants}</span>
+                {max_participants && (
+                  <span className="text-muted-foreground">/ {max_participants}</span>
+                )}
+              </div>
             </div>
           </div>
         </CardContent>

@@ -100,69 +100,6 @@ const Rewards = () => {
           </CardContent>
         </Card>
 
-        <Card className="mb-8 border-2 border-vibrant-teal/20">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Award className="text-vibrant-teal" />
-              Τα Σήματά σας
-            </CardTitle>
-            <CardDescription>Ξεκλειδώστε σήματα συγκεντρώνοντας πόντους</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {badges.map((badge) => {
-                const Icon = badge.icon;
-                const isUnlocked = userPoints >= badge.pointsRequired;
-
-                const colorClass = isUnlocked
-                  ? badge.pointsRequired >= 1000
-                    ? "border-vibrant-purple bg-gradient-to-br from-vibrant-purple/10 to-vibrant-yellow/10"
-                    : badge.pointsRequired >= 500
-                      ? "border-vibrant-orange bg-gradient-to-br from-vibrant-orange/10 to-accent/10"
-                      : badge.pointsRequired >= 200
-                        ? "border-vibrant-teal bg-vibrant-teal/10"
-                        : "border-primary bg-primary/10"
-                  : "border-muted bg-muted/20 opacity-60";
-
-                const iconColorClass = isUnlocked
-                  ? badge.pointsRequired >= 1000
-                    ? "text-vibrant-purple"
-                    : badge.pointsRequired >= 500
-                      ? "text-vibrant-orange"
-                      : badge.pointsRequired >= 200
-                        ? "text-vibrant-teal"
-                        : "text-primary"
-                  : "text-muted-foreground";
-
-                return (
-                  <div
-                    key={badge.name}
-                    className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all hover:scale-105 ${colorClass}`}
-                  >
-                    <div className={`relative p-4 rounded-full mb-3 ${isUnlocked ? "bg-background/50" : "bg-muted"}`}>
-                      <Icon className={`w-8 h-8 ${iconColorClass}`} />
-                      {!isUnlocked && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <Lock className="w-5 h-5 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-sm font-medium text-center mb-1">{badge.name}</p>
-                    <p className="text-xs text-muted-foreground text-center mb-2">{badge.description}</p>
-                    {isUnlocked ? (
-                      <Badge className="text-xs bg-success text-success-foreground">Ξεκλειδωμένο</Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-xs">
-                        {badge.pointsRequired} πόντοι
-                      </Badge>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-
         <Card className="mb-8 border-2 border-vibrant-orange/30 bg-gradient-to-br from-background to-vibrant-orange/5">
           <CardHeader>
             <div className="flex items-center gap-3 mb-2">
@@ -229,6 +166,69 @@ const Rewards = () => {
                   <Badge className="text-sm bg-vibrant-orange text-white">600 πόντοι = 6 ημέρες</Badge>
                 </div>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="mb-8 border-2 border-vibrant-teal/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="text-vibrant-teal" />
+              Τα Σήματά σας
+            </CardTitle>
+            <CardDescription>Ξεκλειδώστε σήματα συγκεντρώνοντας πόντους</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {badges.map((badge) => {
+                const Icon = badge.icon;
+                const isUnlocked = userPoints >= badge.pointsRequired;
+
+                const colorClass = isUnlocked
+                  ? badge.pointsRequired >= 1000
+                    ? "border-vibrant-purple bg-gradient-to-br from-vibrant-purple/10 to-vibrant-yellow/10"
+                    : badge.pointsRequired >= 500
+                      ? "border-vibrant-orange bg-gradient-to-br from-vibrant-orange/10 to-accent/10"
+                      : badge.pointsRequired >= 200
+                        ? "border-vibrant-teal bg-vibrant-teal/10"
+                        : "border-primary bg-primary/10"
+                  : "border-muted bg-muted/20 opacity-60";
+
+                const iconColorClass = isUnlocked
+                  ? badge.pointsRequired >= 1000
+                    ? "text-vibrant-purple"
+                    : badge.pointsRequired >= 500
+                      ? "text-vibrant-orange"
+                      : badge.pointsRequired >= 200
+                        ? "text-vibrant-teal"
+                        : "text-primary"
+                  : "text-muted-foreground";
+
+                return (
+                  <div
+                    key={badge.name}
+                    className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all hover:scale-105 ${colorClass}`}
+                  >
+                    <div className={`relative p-4 rounded-full mb-3 ${isUnlocked ? "bg-background/50" : "bg-muted"}`}>
+                      <Icon className={`w-8 h-8 ${iconColorClass}`} />
+                      {!isUnlocked && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Lock className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium text-center mb-1">{badge.name}</p>
+                    <p className="text-xs text-muted-foreground text-center mb-2">{badge.description}</p>
+                    {isUnlocked ? (
+                      <Badge className="text-xs bg-success text-success-foreground">Ξεκλειδωμένο</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-xs">
+                        {badge.pointsRequired} πόντοι
+                      </Badge>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>

@@ -121,10 +121,9 @@ const Home = () => {
   };
 
   const exploreCategories = [
-    { name: "Πολιτισμός", count: 12 },
-    { name: "Αθλητισμός", count: 8 },
-    { name: "Τεχνολογία", count: 15 },
-    { name: "Οικογένεια", count: 6 },
+    { name: "Ψυχαγωγία", path: "/entertainment", icon: "🎭" },
+    { name: "Εθελοντισμός", path: "/volunteerism", icon: "🤝" },
+    { name: "Σεμινάρια", path: "/seminars", icon: "📚" },
   ];
 
   return (
@@ -172,12 +171,19 @@ const Home = () => {
 
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-6">Εξερεύνησε τον Δήμο</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {exploreCategories.map((category) => (
-              <Card key={category.name} className="hover:shadow-lg transition-shadow cursor-pointer">
+              <Card 
+                key={category.name} 
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => navigate(category.path)}
+              >
                 <CardHeader>
-                  <CardTitle className="text-lg">{category.name}</CardTitle>
-                  <CardDescription>{category.count} εκδηλώσεις</CardDescription>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <span className="text-2xl">{category.icon}</span>
+                    {category.name}
+                  </CardTitle>
+                  <CardDescription>Ανακάλυψε εκδηλώσεις</CardDescription>
                 </CardHeader>
               </Card>
             ))}

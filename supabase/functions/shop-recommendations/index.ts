@@ -16,9 +16,9 @@ serve(async (req) => {
     
     const LOCATIONIQ_API_KEY = Deno.env.get('LOCATIONIQ_API_KEY');
     const OPENWEATHER_API_KEY = Deno.env.get('WEATHERAPI_KEY'); // Using WEATHERAPI_KEY env var for OpenWeather
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    const DEEPSEEK_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
 
-    if (!LOCATIONIQ_API_KEY || !OPENWEATHER_API_KEY || !LOVABLE_API_KEY) {
+    if (!LOCATIONIQ_API_KEY || !OPENWEATHER_API_KEY || !DEEPSEEK_API_KEY) {
       throw new Error('Missing required API keys');
     }
 
@@ -106,15 +106,15 @@ serve(async (req) => {
 
 Δίνε σύντομες, φιλικές προτάσεις βάσει του καιρού και της ώρας. ${placesData.length > 0 ? 'Πρότεινε συγκεκριμένα μαγαζιά από τη λίστα.' : ''}`;
 
-    // Call Lovable AI for personalized recommendation
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    // Call DeepSeek AI for personalized recommendation
+    const aiResponse = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
+        model: 'deepseek-chat',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userMessage || 'Πρότεινέ μου ένα μαγαζί για τώρα' }
@@ -128,31 +128,6 @@ serve(async (req) => {
       console.error('AI API error:', aiResponse.status, errorText);
       
       // Handle specific error codes
-      if (aiResponse.status === 402) {
-        return new Response(
-          JSON.stringify({
-            error: 'insufficient_credits',
-            message: 'Δεν υπάρχουν αρκετά credits για το Lovable AI. Παρακαλώ προσθέστε credits στο workspace σας από τις ρυθμίσεις.',
-            recommendation: `Συγγνώμη, δεν μπορώ να σου δώσω προτάσεις αυτή τη στιγμή λόγω έλλειψης credits. 
-
-Ωστόσο, βάσει των στοιχείων που έχω:
-- Ώρα: ${timeOfDay}
-${weatherInfo}
-
-${placesData.length > 0 ? `Κοντινά μαγαζιά: ${placesData.slice(0, 5).map((p: any) => p.name || p.address?.name).join(', ')}` : 'Δεν βρέθηκαν κοντινά μαγαζιά.'}`,
-            weather: weatherData ? {
-              description: weatherData.weather[0].description,
-              temp: weatherData.main.temp,
-              icon: weatherData.weather[0].icon,
-            } : null,
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200, // Return 200 but with error info
-          }
-        );
-      }
-      
       if (aiResponse.status === 429) {
         return new Response(
           JSON.stringify({

@@ -2,6 +2,3 @@ project_id = "nhynniafrovznkfrfpnk"
 
 [functions.scrape-events]
 verify_jwt = false
-
-[functions.cleanup-old-events]
-verify_jwt = false

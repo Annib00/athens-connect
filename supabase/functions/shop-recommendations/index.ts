@@ -126,6 +126,47 @@ serve(async (req) => {
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error('AI API error:', aiResponse.status, errorText);
+      
+      // Handle specific error codes
+      if (aiResponse.status === 402) {
+        return new Response(
+          JSON.stringify({
+            error: 'insufficient_credits',
+            message: 'Δεν υπάρχουν αρκετά credits για το Lovable AI. Παρακαλώ προσθέστε credits στο workspace σας από τις ρυθμίσεις.',
+            recommendation: `Συγγνώμη, δεν μπορώ να σου δώσω προτάσεις αυτή τη στιγμή λόγω έλλειψης credits. 
+
+Ωστόσο, βάσει των στοιχείων που έχω:
+- Ώρα: ${timeOfDay}
+${weatherInfo}
+
+${placesData.length > 0 ? `Κοντινά μαγαζιά: ${placesData.slice(0, 5).map((p: any) => p.name || p.address?.name).join(', ')}` : 'Δεν βρέθηκαν κοντινά μαγαζιά.'}`,
+            weather: weatherData ? {
+              description: weatherData.weather[0].description,
+              temp: weatherData.main.temp,
+              icon: weatherData.weather[0].icon,
+            } : null,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200, // Return 200 but with error info
+          }
+        );
+      }
+      
+      if (aiResponse.status === 429) {
+        return new Response(
+          JSON.stringify({
+            error: 'rate_limit',
+            message: 'Πολλά αιτήματα. Παρακαλώ προσπαθήστε ξανά σε λίγο.',
+            recommendation: 'Παρακαλώ περιμένετε λίγο πριν ξανά ρωτήσετε.',
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200,
+          }
+        );
+      }
+      
       throw new Error('AI API error');
     }
 

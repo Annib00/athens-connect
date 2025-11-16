@@ -33,8 +33,8 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Fetch the website content
-    console.log('Fetching cultureisathens.gr...');
-    const websiteResponse = await fetch('https://cultureisathens.gr/');
+    console.log('Fetching cultureisathens.gr/event-listing-1/...');
+    const websiteResponse = await fetch('https://cultureisathens.gr/event-listing-1/');
     const html = await websiteResponse.text();
 
     // Use Lovable AI to extract structured event data

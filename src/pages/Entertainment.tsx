@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import Navigation from "@/components/Navigation";
 import EventCard from "@/components/EventCard";
 import { EventFilters, SortOption } from "@/components/EventFilters";
-import { TriggerScraping } from "@/components/TriggerScraping";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { isWithinInterval, addHours } from "date-fns";
@@ -107,12 +106,9 @@ const Entertainment = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-2">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-purple-400 bg-clip-text text-transparent">
-            Ψυχαγωγία
-          </h1>
-          <TriggerScraping />
-        </div>
+        <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-purple-400 bg-clip-text text-transparent">
+          Ψυχαγωγία
+        </h1>
         <p className="text-muted-foreground mb-8">
           Ανακαλύψτε συναυλίες, εκθέσεις και πολιτιστικές εκδηλώσεις
         </p>

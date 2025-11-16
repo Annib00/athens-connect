@@ -72,6 +72,84 @@ const Rewards = () => {
     : 100;
 
   return (
+
+        <Card className="mb-8 border-2 border-vibrant-orange/30 bg-gradient-to-br from-background to-vibrant-orange/5">
+          <CardHeader>
+            <div className="flex items-center gap-3 mb-2">
+              <CreditCard className="w-8 h-8 text-vibrant-orange" />
+              <CardTitle className="text-vibrant-orange">Athens City Card</CardTitle>
+            </div>
+            <CardDescription>Οι πόντοι σας μετατρέπονται σε Athens City Card</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <p className="text-foreground">
+                Η Athens City Card σας προσφέρει πρόσβαση σε όλα τα μουσεία, αξιοθέατα και δραστηριότητες της πόλης με
+                μία μόνο κάρτα!
+              </p>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-teal/10 border border-vibrant-teal/20">
+                  <Ticket className="w-5 h-5 text-vibrant-teal mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Προτεραιότητα Εισόδου</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Ακρόπολη, Παρθενώνας, Μουσείο Ακρόπολης και άλλα μουσεία
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-purple/10 border border-vibrant-purple/20">
+                  <MapPin className="w-5 h-5 text-vibrant-purple mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Hop-on Hop-off Bus</h4>
+                    <p className="text-sm text-muted-foreground">Ξενάγηση στην πόλη με το τουριστικό λεωφορείο</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-orange/10 border border-vibrant-orange/20">
+                  <Building2 className="w-5 h-5 text-vibrant-orange mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Κρουαζιέρα Ημέρας</h4>
+                    <p className="text-sm text-muted-foreground">Ύδρα, Πόρος και Αίγινα (κατά τη θερινή περίοδο)</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-accent/10 border border-accent/20">
+                  <Gift className="w-5 h-5 text-accent mt-0.5" />
+                  <div>
+                    <h4 className="font-semibold mb-1">Ευέλικτη Διάρκεια</h4>
+                    <p className="text-sm text-muted-foreground">Διαθέσιμη για 1 έως 6 ημέρες</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-gradient-to-r from-vibrant-yellow/20 to-vibrant-orange/20 border-2 border-vibrant-yellow/30">
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-vibrant-orange" />
+                  Πώς να εξαργυρώσετε τους πόντους σας
+                </h4>
+                <p className="text-sm text-foreground mb-3">
+                  Κάθε 100 πόντοι αντιστοιχούν σε 1 ημέρα Athens City Card. Μόλις συγκεντρώσετε αρκετούς πόντους,
+                  επικοινωνήστε με το δήμο για να λάβετε την κάρτα σας.
+                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge className="text-sm bg-vibrant-teal text-white">
+                    100 πόντοι = 1 ημέρα
+                  </Badge>
+                  <Badge className="text-sm bg-vibrant-purple text-white">
+                    300 πόντοι = 3 ημέρες
+                  </Badge>
+                  <Badge className="text-sm bg-vibrant-orange text-white">
+                    600 πόντοι = 6 ημέρες
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+    
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">

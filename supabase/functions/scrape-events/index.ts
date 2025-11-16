@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
             CRITICAL: You MUST extract ALL events from the page. There should be around 12+ events.
             
             Each event on the page follows this pattern:
-            - Image thumbnail
+            - Image thumbnail (extract the src URL)
             - Event title (clickable link)
             - Status: "Παίζει τώρα" (currently active)
             - Date range: "DD Μήνα YYYY HH:MM - DD Μήνα YYYY HH:MM"
@@ -72,11 +72,16 @@ Deno.serve(async (req) => {
                 "date": "start date in ISO format YYYY-MM-DDTHH:mm:ss+00:00",
                 "end_date": "end date in ISO format YYYY-MM-DDTHH:mm:ss+00:00",
                 "location": "exact Greek venue name",
-                "image_url": null,
+                "image_url": "full image URL from the page (extract from img src attribute, make it absolute if relative)",
                 "points": 30-70,
                 "tags": ["exact Greek category names from page"]
               }
             ]
+            
+            IMPORTANT FOR IMAGES:
+            - Extract the FULL image URL from each event's thumbnail
+            - If the URL is relative (starts with /), prepend "https://cultureisathens.gr"
+            - If no image is found for an event, use null
             
             CATEGORIZATION RULES (be precise):
             - "entertainment": Εικαστικά (visual arts), Θέατρο (theatre), Μουσική (music), Συναυλία, Έκθεση (exhibition), Performance, Προβολές, Σινεμά, Χορός, Φεστιβάλ

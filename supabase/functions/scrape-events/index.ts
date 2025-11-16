@@ -92,6 +92,12 @@ Deno.serve(async (req) => {
             Ιανουαρίου=01, Φεβρουαρίου=02, Μαρτίου=03, Απριλίου=04, Μαΐου=05, Ιουνίου=06,
             Ιουλίου=07, Αυγούστου=08, Σεπτεμβρίου=09, Οκτωβρίου=10, Νοεμβρίου=11, Δεκεμβρίου=12
             
+            YEAR HANDLING:
+            - Current year is 2025
+            - For dates that show "2025" in the HTML, use 2025
+            - For dates that show "2026" in the HTML, use 2026
+            - If year is not specified or unclear, use 2025 for months Nov-Dec, and 2026 for months Jan-Oct
+            
             IMPORTANT: Extract ALL events - aim for 12+ events. Do NOT skip any!`
           },
           {

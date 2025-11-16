@@ -37,10 +37,27 @@ const ShopRecommendationChat = ({ municipality }: ShopRecommendationChatProps) =
 
       if (error) throw error;
 
-      setMessages(prev => [
-        ...prev,
-        { role: "assistant", content: data.recommendation },
-      ]);
+      // Handle error responses from the edge function
+      if (data.error) {
+        setMessages(prev => [
+          ...prev,
+          { role: "assistant", content: data.recommendation || data.message },
+        ]);
+        
+        // Show toast for specific errors
+        if (data.error === 'insufficient_balance') {
+          toast({
+            title: "Προσοχή",
+            description: "Το DeepSeek API key δεν έχει αρκετό υπόλοιπο.",
+            variant: "default",
+          });
+        }
+      } else {
+        setMessages(prev => [
+          ...prev,
+          { role: "assistant", content: data.recommendation },
+        ]);
+      }
 
       if (data.weather) {
         setWeatherInfo(data.weather);

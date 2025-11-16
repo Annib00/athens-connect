@@ -52,6 +52,7 @@ export type Database = {
       }
       events: {
         Row: {
+          booking_url: string | null
           category: string
           created_at: string
           date: string
@@ -61,11 +62,13 @@ export type Database = {
           location: string
           max_participants: number | null
           points: number
+          price: number
           tags: string[] | null
           title: string
           updated_at: string
         }
         Insert: {
+          booking_url?: string | null
           category: string
           created_at?: string
           date: string
@@ -75,11 +78,13 @@ export type Database = {
           location: string
           max_participants?: number | null
           points?: number
+          price?: number
           tags?: string[] | null
           title: string
           updated_at?: string
         }
         Update: {
+          booking_url?: string | null
           category?: string
           created_at?: string
           date?: string
@@ -89,6 +94,7 @@ export type Database = {
           location?: string
           max_participants?: number | null
           points?: number
+          price?: number
           tags?: string[] | null
           title?: string
           updated_at?: string

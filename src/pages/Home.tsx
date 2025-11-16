@@ -164,6 +164,8 @@ const Home = () => {
                   fetchEvents();
                   fetchUserProfile();
                 }}
+                price={event.price}
+                booking_url={event.booking_url}
               />
             ))}
           </div>

@@ -21,6 +21,8 @@ interface EventDetailsDialogProps {
     points: number;
     max_participants?: number;
     current_participants?: number;
+    price?: number;
+    booking_url?: string;
   } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -170,6 +172,12 @@ export const EventDetailsDialog = ({
             <span className="font-semibold">{event.points} πόντοι</span>
           </div>
 
+          {event.price !== undefined && event.price > 0 && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <span className="text-xl font-bold text-primary">{event.price.toFixed(2)}€</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-2 text-muted-foreground">
             <Users className="w-4 h-4" />
             <span className="font-semibold">
@@ -180,23 +188,34 @@ export const EventDetailsDialog = ({
         </div>
 
         <div className="flex gap-2 mt-6">
-          {isRegistered ? (
+          {event.price !== undefined && event.price > 0 && event.booking_url ? (
             <Button
-              onClick={handleUnregister}
-              disabled={loading}
-              variant="destructive"
+              onClick={() => window.open(event.booking_url, '_blank')}
               className="flex-1"
             >
-              {loading ? "Ακύρωση..." : "Ακύρωση Δήλωσης"}
+              Αγορά Εισιτηρίου
             </Button>
           ) : (
-            <Button
-              onClick={handleRegister}
-              disabled={loading}
-              className="flex-1"
-            >
-              {loading ? "Δήλωση..." : "Δήλωση Ενδιαφέροντος"}
-            </Button>
+            <>
+              {isRegistered ? (
+                <Button
+                  onClick={handleUnregister}
+                  disabled={loading}
+                  variant="destructive"
+                  className="flex-1"
+                >
+                  {loading ? "Ακύρωση..." : "Ακύρωση Δήλωσης"}
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleRegister}
+                  disabled={loading}
+                  className="flex-1"
+                >
+                  {loading ? "Δήλωση..." : "Δήλωση Ενδιαφέροντος"}
+                </Button>
+              )}
+            </>
           )}
           <Button onClick={() => onOpenChange(false)} variant="outline">
             Κλείσιμο

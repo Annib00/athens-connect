@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
     // Use Lovable AI to extract structured event data
     console.log('Using Lovable AI to extract event data...');
-    const aiResponse = await fetch('https://api.lovable.app/v1/chat/completions', {
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

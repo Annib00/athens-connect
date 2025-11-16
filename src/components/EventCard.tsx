@@ -24,9 +24,9 @@ interface EventCardProps {
 }
 
 const categoryColors: Record<string, string> = {
-  volunteerism: "bg-green-500",
-  entertainment: "bg-purple-500",
-  seminars: "bg-blue-500",
+  volunteerism: "bg-success text-success-foreground",
+  entertainment: "bg-vibrant-purple text-white",
+  seminars: "bg-vibrant-teal text-white",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -68,12 +68,12 @@ const EventCard = ({
   return (
     <>
       <Card 
-        className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer group relative"
+        className="overflow-hidden hover:shadow-lg transition-all duration-300 cursor-pointer group relative border-2 hover:border-primary/20"
         onClick={() => setDialogOpen(true)}
       >
         {isLive && (
           <div className="absolute top-2 left-2 z-10">
-            <Badge className="bg-red-500 hover:bg-red-600 animate-pulse">
+            <Badge className="bg-accent hover:bg-accent/90 animate-pulse">
               <div className="w-2 h-2 rounded-full bg-white mr-1" />
               Live
             </Badge>
@@ -89,8 +89,8 @@ const EventCard = ({
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           </div>
         ) : (
-          <div className="h-48 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-            <span className="text-4xl">{categoryLabels[category][0]}</span>
+          <div className="h-48 bg-gradient-primary flex items-center justify-center">
+            <span className="text-4xl text-white">{categoryLabels[category][0]}</span>
           </div>
         )}
         <CardHeader>

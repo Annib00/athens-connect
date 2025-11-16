@@ -121,9 +121,9 @@ const Home = () => {
   };
 
   const exploreCategories = [
-    { name: "Ψυχαγωγία", path: "/entertainment", icon: "🎭" },
-    { name: "Εθελοντισμός", path: "/volunteerism", icon: "🤝" },
-    { name: "Σεμινάρια", path: "/seminars", icon: "📚" },
+    { name: "Ψυχαγωγία", path: "/entertainment", icon: "🎭", color: "border-vibrant-purple/30 bg-gradient-to-br from-background to-vibrant-purple/10" },
+    { name: "Εθελοντισμός", path: "/volunteerism", icon: "🤝", color: "border-success/30 bg-gradient-to-br from-background to-success/10" },
+    { name: "Σεμινάρια", path: "/seminars", icon: "📚", color: "border-vibrant-teal/30 bg-gradient-to-br from-background to-vibrant-teal/10" },
   ];
 
   return (
@@ -132,7 +132,7 @@ const Home = () => {
       
       <div className="container mx-auto px-4 py-8">
         <section className="mb-12">
-          <div className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground rounded-2xl p-8 mb-8">
+          <div className="bg-gradient-warm text-white rounded-2xl p-8 mb-8 shadow-lg">
             <h1 className="text-4xl font-bold mb-4">
               Γεια σου{userProfile ? `, ${userProfile.first_name}` : ''}!
             </h1>
@@ -177,7 +177,7 @@ const Home = () => {
             {exploreCategories.map((category) => (
               <Card 
                 key={category.name} 
-                className="hover:shadow-lg transition-shadow cursor-pointer"
+                className={`hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer border-2 ${category.color}`}
                 onClick={() => navigate(category.path)}
               >
                 <CardHeader>
@@ -195,15 +195,15 @@ const Home = () => {
         <section>
           <h2 className="text-2xl font-bold mb-6">Ανταμοιβές</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
+            <Card className="border-2 border-vibrant-orange/20 bg-gradient-to-br from-background to-vibrant-orange/5">
               <CardHeader>
                 <div className="flex items-center space-x-3">
-                  <div className="bg-warning/10 p-3 rounded-lg">
-                    <Award className="w-6 h-6 text-warning" />
+                  <div className="bg-vibrant-orange/20 p-3 rounded-lg">
+                    <Award className="w-6 h-6 text-vibrant-orange" />
                   </div>
                   <div>
                     <CardTitle>Πόντοι σας</CardTitle>
-                    <CardDescription className="text-2xl font-bold text-foreground mt-1">
+                    <CardDescription className="text-2xl font-bold bg-gradient-warm bg-clip-text text-transparent mt-1">
                       {userProfile?.points || 0} πόντοι
                     </CardDescription>
                   </div>
@@ -216,15 +216,15 @@ const Home = () => {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="border-2 border-vibrant-teal/20 bg-gradient-to-br from-background to-vibrant-teal/5">
               <CardHeader>
                 <div className="flex items-center space-x-3">
-                  <div className="bg-success/10 p-3 rounded-lg">
-                    <TrendingUp className="w-6 h-6 text-success" />
+                  <div className="bg-vibrant-teal/20 p-3 rounded-lg">
+                    <TrendingUp className="w-6 h-6 text-vibrant-teal" />
                   </div>
                   <div>
                     <CardTitle>Επίπεδο</CardTitle>
-                    <CardDescription className="text-2xl font-bold text-foreground mt-1">
+                    <CardDescription className="text-2xl font-bold text-vibrant-teal mt-1">
                       Ενεργός Πολίτης
                     </CardDescription>
                   </div>

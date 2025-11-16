@@ -50,33 +50,44 @@ Deno.serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are an event data extractor. Extract cultural events from the provided HTML content. 
-            Return ONLY a valid JSON array of events with this exact structure:
+            content: `You are an event data extractor for Greek cultural events from cultureisathens.gr.
+            
+            Extract events that have this pattern in the HTML:
+            - Event title (link text)
+            - "Παίζει τώρα" status indicator
+            - Date range (e.g., "23 Οκτωβρίου 2025 10:00-17 Νοεμβρίου 2025 19:00")
+            - Venue/Location (e.g., "Δημοτική Πινακοθήκη", "Δημοτική Αγορά Κυψέλης")
+            - Categories (e.g., "Εικαστικά", "Θέατρο", "Εργαστήριο")
+            - Description text
+            
+            Return ONLY a valid JSON array with this structure:
             [
               {
-                "title": "string",
-                "description": "string (max 200 chars)",
+                "title": "string (Greek event title)",
+                "description": "string (max 200 chars, Greek description)",
                 "category": "entertainment" | "seminars" | "volunteerism",
-                "date": "ISO 8601 date string (YYYY-MM-DDTHH:mm:ss+00:00)",
-                "location": "string",
-                "image_url": "string or null",
-                "points": number (10-70),
-                "tags": ["string array"]
+                "date": "ISO 8601 date string (YYYY-MM-DDTHH:mm:ss+00:00) - use start date",
+                "location": "string (venue name in Greek)",
+                "image_url": null,
+                "points": number (entertainment: 30-40, seminars/workshops: 50-60, volunteerism: 60-70),
+                "tags": ["array of relevant Greek category names"]
               }
             ]
             
-            Guidelines:
-            - Extract only upcoming events with valid dates
-            - Categorize as: entertainment (concerts, exhibitions, cultural events), seminars (workshops, educational), volunteerism (community events)
-            - Assign points based on event type: entertainment (30-50), seminars (40-70), volunteerism (50-70)
-            - If no specific date found, estimate based on "Νοέμβριος" or similar time indicators
-            - Default location to "Αθήνα" if not specified
-            - Keep descriptions concise and informative
-            - Return empty array [] if no events found`
+            Categorization rules:
+            - "entertainment": Concerts, exhibitions, performances, cinema, visual arts (Εικαστικά, Μουσική, Θέατρο, Συναυλία, Έκθεση)
+            - "seminars": Educational workshops, training, lectures (Εργαστήριο, Σεμινάριο, Εκπαίδευση, Ομιλία)
+            - "volunteerism": Community events, volunteer activities (Φιλανθρωπική Εκδήλωση, Εθελοντισμός)
+            
+            IMPORTANT: 
+            - Extract ALL events found in the content
+            - Use actual Greek text from the page
+            - Convert Greek month names to dates (Νοεμβρίου=11, Οκτωβρίου=10, etc.)
+            - Return empty array [] ONLY if truly no events found`
           },
           {
             role: 'user',
-            content: `Extract events from this HTML:\n\n${html.substring(0, 15000)}`
+            content: `Extract ALL events from this content:\n\n${html.substring(0, 20000)}`
           }
         ],
         temperature: 0.1,

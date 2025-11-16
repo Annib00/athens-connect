@@ -19,6 +19,8 @@ interface EventCardProps {
   current_participants?: number;
   isRegistered?: boolean;
   onRegistrationChange?: () => void;
+  price?: number;
+  booking_url?: string;
 }
 
 const categoryColors: Record<string, string> = {
@@ -46,6 +48,8 @@ const EventCard = ({
   current_participants = 0,
   isRegistered = false,
   onRegistrationChange,
+  price = 0,
+  booking_url,
 }: EventCardProps) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   
@@ -123,6 +127,14 @@ const EventCard = ({
                 )}
               </div>
             </div>
+            {price > 0 && (
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-lg font-bold text-primary">{price.toFixed(2)}€</span>
+                {booking_url && (
+                  <Badge variant="secondary">Απαιτείται Εισιτήριο</Badge>
+                )}
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -139,6 +151,8 @@ const EventCard = ({
           points,
           max_participants,
           current_participants,
+          price,
+          booking_url,
         }}
         open={dialogOpen}
         onOpenChange={setDialogOpen}

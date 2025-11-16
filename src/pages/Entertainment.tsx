@@ -136,6 +136,8 @@ const Entertainment = () => {
               current_participants={eventParticipants[event.id] || 0}
               isRegistered={registrations.has(event.id)}
               onRegistrationChange={fetchEvents}
+              price={event.price}
+              booking_url={event.booking_url}
             />
           ))}
         </div>

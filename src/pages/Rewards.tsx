@@ -75,15 +75,19 @@ const Rewards = () => {
     <div className="min-h-screen bg-background">
       <Navigation />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-8">Ανταμοιβές</h1>
+        <h1 className="text-3xl font-bold mb-2 bg-gradient-primary bg-clip-text text-transparent">Ανταμοιβές</h1>
+        <p className="text-muted-foreground mb-8">Κερδίζεις πόντους, ξεκλειδώνεις προνόμια!</p>
 
-        <Card className="mb-8">
+        <Card className="mb-8 border-2 border-vibrant-purple/20 bg-gradient-to-br from-background to-vibrant-purple/5">
           <CardHeader>
-            <CardTitle>Πόντοι σας</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Trophy className="text-vibrant-yellow" />
+              Πόντοι σας
+            </CardTitle>
             <CardDescription>Κερδίστε πόντους συμμετέχοντας σε εκδηλώσεις</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-5xl font-bold text-primary mb-4">{userPoints}</div>
+            <div className="text-5xl font-bold bg-gradient-warm bg-clip-text text-transparent mb-4">{userPoints}</div>
             {nextBadge && (
               <>
                 <Progress value={progressToNext} className="mb-2 h-3" />
@@ -96,9 +100,12 @@ const Rewards = () => {
           </CardContent>
         </Card>
 
-        <Card className="mb-8">
+        <Card className="mb-8 border-2 border-vibrant-teal/20">
           <CardHeader>
-            <CardTitle>Τα Σήματά σας</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Award className="text-vibrant-teal" />
+              Τα Σήματά σας
+            </CardTitle>
             <CardDescription>Ξεκλειδώστε σήματα συγκεντρώνοντας πόντους</CardDescription>
           </CardHeader>
           <CardContent>
@@ -107,15 +114,27 @@ const Rewards = () => {
                 const Icon = badge.icon;
                 const isUnlocked = userPoints >= badge.pointsRequired;
 
+                const colorClass = isUnlocked 
+                  ? badge.pointsRequired >= 1000 ? "border-vibrant-purple bg-gradient-to-br from-vibrant-purple/10 to-vibrant-yellow/10"
+                    : badge.pointsRequired >= 500 ? "border-vibrant-orange bg-gradient-to-br from-vibrant-orange/10 to-accent/10"
+                    : badge.pointsRequired >= 200 ? "border-vibrant-teal bg-vibrant-teal/10"
+                    : "border-primary bg-primary/10"
+                  : "border-muted bg-muted/20 opacity-60";
+
+                const iconColorClass = isUnlocked
+                  ? badge.pointsRequired >= 1000 ? "text-vibrant-purple"
+                    : badge.pointsRequired >= 500 ? "text-vibrant-orange"
+                    : badge.pointsRequired >= 200 ? "text-vibrant-teal"
+                    : "text-primary"
+                  : "text-muted-foreground";
+
                 return (
                   <div
                     key={badge.name}
-                    className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all ${
-                      isUnlocked ? "border-primary bg-primary/5" : "border-muted bg-muted/20 opacity-60"
-                    }`}
+                    className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all hover:scale-105 ${colorClass}`}
                   >
-                    <div className={`relative p-4 rounded-full mb-3 ${isUnlocked ? "bg-primary/10" : "bg-muted"}`}>
-                      <Icon className={`w-8 h-8 ${isUnlocked ? "text-primary" : "text-muted-foreground"}`} />
+                    <div className={`relative p-4 rounded-full mb-3 ${isUnlocked ? "bg-background/50" : "bg-muted"}`}>
+                      <Icon className={`w-8 h-8 ${iconColorClass}`} />
                       {!isUnlocked && (
                         <div className="absolute inset-0 flex items-center justify-center">
                           <Lock className="w-5 h-5 text-muted-foreground" />
@@ -125,7 +144,7 @@ const Rewards = () => {
                     <p className="text-sm font-medium text-center mb-1">{badge.name}</p>
                     <p className="text-xs text-muted-foreground text-center mb-2">{badge.description}</p>
                     {isUnlocked ? (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge className="text-xs bg-success text-success-foreground">
                         Ξεκλειδωμένο
                       </Badge>
                     ) : (
@@ -140,11 +159,11 @@ const Rewards = () => {
           </CardContent>
         </Card>
 
-        <Card className="mb-8 border-primary/20">
+        <Card className="mb-8 border-2 border-vibrant-orange/30 bg-gradient-to-br from-background to-vibrant-orange/5">
           <CardHeader>
             <div className="flex items-center gap-3 mb-2">
-              <CreditCard className="w-8 h-8 text-primary" />
-              <CardTitle>Athens City Card</CardTitle>
+              <CreditCard className="w-8 h-8 text-vibrant-orange" />
+              <CardTitle className="text-vibrant-orange">Athens City Card</CardTitle>
             </div>
             <CardDescription>Οι πόντοι σας μετατρέπονται σε Athens City Card</CardDescription>
           </CardHeader>
@@ -156,8 +175,8 @@ const Rewards = () => {
               </p>
 
               <div className="grid gap-3 md:grid-cols-2">
-                <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/10">
-                  <Ticket className="w-5 h-5 text-primary mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-teal/10 border border-vibrant-teal/20">
+                  <Ticket className="w-5 h-5 text-vibrant-teal mt-0.5" />
                   <div>
                     <h4 className="font-semibold mb-1">Προτεραιότητα Εισόδου</h4>
                     <p className="text-sm text-muted-foreground">
@@ -166,24 +185,24 @@ const Rewards = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/10">
-                  <MapPin className="w-5 h-5 text-primary mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-purple/10 border border-vibrant-purple/20">
+                  <MapPin className="w-5 h-5 text-vibrant-purple mt-0.5" />
                   <div>
                     <h4 className="font-semibold mb-1">Hop-on Hop-off Bus</h4>
                     <p className="text-sm text-muted-foreground">Ξενάγηση στην πόλη με το τουριστικό λεωφορείο</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/10">
-                  <Building2 className="w-5 h-5 text-primary mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-vibrant-orange/10 border border-vibrant-orange/20">
+                  <Building2 className="w-5 h-5 text-vibrant-orange mt-0.5" />
                   <div>
                     <h4 className="font-semibold mb-1">Κρουαζιέρα Ημέρας</h4>
                     <p className="text-sm text-muted-foreground">Ύδρα, Πόρος και Αίγινα (κατά τη θερινή περίοδο)</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3 p-4 rounded-lg bg-primary/5 border border-primary/10">
-                  <Gift className="w-5 h-5 text-primary mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-accent/10 border border-accent/20">
+                  <Gift className="w-5 h-5 text-accent mt-0.5" />
                   <div>
                     <h4 className="font-semibold mb-1">Ευέλικτη Διάρκεια</h4>
                     <p className="text-sm text-muted-foreground">Διαθέσιμη για 1 έως 6 ημέρες</p>
@@ -191,23 +210,23 @@ const Rewards = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg bg-accent/50 border border-accent">
+              <div className="p-4 rounded-lg bg-gradient-to-r from-vibrant-yellow/20 to-vibrant-orange/20 border-2 border-vibrant-yellow/30">
                 <h4 className="font-semibold mb-2 flex items-center gap-2">
-                  <Award className="w-5 h-5" />
+                  <Award className="w-5 h-5 text-vibrant-orange" />
                   Πώς να εξαργυρώσετε τους πόντους σας
                 </h4>
-                <p className="text-sm text-muted-foreground mb-3">
+                <p className="text-sm text-foreground mb-3">
                   Κάθε 100 πόντοι αντιστοιχούν σε 1 ημέρα Athens City Card. Μόλις συγκεντρώσετε αρκετούς πόντους,
                   επικοινωνήστε με το δήμο για να λάβετε την κάρτα σας.
                 </p>
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="text-sm">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge className="text-sm bg-vibrant-teal text-white">
                     100 πόντοι = 1 ημέρα
                   </Badge>
-                  <Badge variant="secondary" className="text-sm">
+                  <Badge className="text-sm bg-vibrant-purple text-white">
                     300 πόντοι = 3 ημέρες
                   </Badge>
-                  <Badge variant="secondary" className="text-sm">
+                  <Badge className="text-sm bg-vibrant-orange text-white">
                     600 πόντοι = 6 ημέρες
                   </Badge>
                 </div>

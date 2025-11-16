@@ -12,11 +12,11 @@ const Index = () => {
         alt="Athens cityscape" 
         className="absolute inset-0 w-full h-full object-cover"
       />
-      <div className="absolute inset-0 bg-primary/60" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/70 via-vibrant-purple/50 to-vibrant-orange/60" />
       
-      <div className="relative z-10 text-center text-primary-foreground max-w-3xl px-6">
-        <h1 className="text-5xl md:text-6xl font-bold mb-6">Αθήνα Μαζί</h1>
-        <p className="text-xl md:text-2xl mb-8 leading-relaxed">
+      <div className="relative z-10 text-center text-white max-w-3xl px-6">
+        <h1 className="text-5xl md:text-6xl font-bold mb-6 drop-shadow-lg">Αθήνα Μαζί</h1>
+        <p className="text-xl md:text-2xl mb-8 leading-relaxed drop-shadow-md">
           Συμμετέχετε ενεργά στην κοινότητά σας. 
           Ανακαλύψτε εκδηλώσεις, προσφέρετε εθελοντικά και κερδίστε ανταμοιβές.
         </p>
@@ -24,7 +24,7 @@ const Index = () => {
           <Button 
             size="lg" 
             onClick={() => navigate("/auth")}
-            className="bg-accent hover:bg-accent/90 text-white text-lg px-8"
+            className="bg-vibrant-orange hover:bg-vibrant-orange/90 text-white text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-105"
           >
             Εγγραφή
           </Button>
@@ -32,7 +32,7 @@ const Index = () => {
             size="lg" 
             variant="outline"
             onClick={() => navigate("/auth")}
-            className="border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary text-lg px-8"
+            className="border-2 border-white bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-primary text-lg px-8 shadow-lg hover:shadow-xl transition-all hover:scale-105"
           >
             Σύνδεση
           </Button>

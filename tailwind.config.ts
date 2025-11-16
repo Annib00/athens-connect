@@ -47,6 +47,12 @@ export default {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
         },
+        vibrant: {
+          orange: "hsl(var(--vibrant-orange))",
+          purple: "hsl(var(--vibrant-purple))",
+          yellow: "hsl(var(--vibrant-yellow))",
+          teal: "hsl(var(--vibrant-teal))",
+        },
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
@@ -70,6 +76,11 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-warm': 'var(--gradient-warm)',
+        'gradient-cool': 'var(--gradient-cool)',
       },
       keyframes: {
         "accordion-down": {

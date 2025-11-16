@@ -8,6 +8,7 @@ const Volunteerism = () => {
   const { user } = useAuth();
   const [events, setEvents] = useState<any[]>([]);
   const [registrations, setRegistrations] = useState<Set<string>>(new Set());
+  const [eventParticipants, setEventParticipants] = useState<Record<string, number>>({});
 
   useEffect(() => {
     fetchEvents();
@@ -22,6 +23,21 @@ const Volunteerism = () => {
 
     if (eventsData) {
       setEvents(eventsData);
+      
+      // Fetch registration counts for all events
+      const eventIds = eventsData.map(e => e.id);
+      const { data: registrationCounts } = await supabase
+        .from("event_registrations")
+        .select("event_id")
+        .in("event_id", eventIds);
+
+      if (registrationCounts) {
+        const counts: Record<string, number> = {};
+        registrationCounts.forEach((reg) => {
+          counts[reg.event_id] = (counts[reg.event_id] || 0) + 1;
+        });
+        setEventParticipants(counts);
+      }
     }
 
     if (user) {
@@ -54,6 +70,7 @@ const Volunteerism = () => {
               image={event.image_url}
               points={event.points}
               max_participants={event.max_participants}
+              current_participants={eventParticipants[event.id] || 0}
               isRegistered={registrations.has(event.id)}
               onRegistrationChange={fetchEvents}
             />

@@ -20,6 +20,7 @@ interface EventDetailsDialogProps {
     image_url?: string;
     points: number;
     max_participants?: number;
+    current_participants?: number;
   } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -169,12 +170,13 @@ export const EventDetailsDialog = ({
             <span className="font-semibold">{event.points} πόντοι</span>
           </div>
 
-          {event.max_participants && (
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Users className="w-4 h-4" />
-              <span>Μέγιστος αριθμός συμμετεχόντων: {event.max_participants}</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Users className="w-4 h-4" />
+            <span className="font-semibold">
+              {event.current_participants || 0} άτομα έχουν δηλώσει συμμετοχή
+              {event.max_participants && ` (Μέγιστο: ${event.max_participants})`}
+            </span>
+          </div>
         </div>
 
         <div className="flex gap-2 mt-6">

@@ -16,6 +16,7 @@ interface EventCardProps {
   image?: string;
   points: number;
   max_participants?: number;
+  current_participants?: number;
   isRegistered?: boolean;
   onRegistrationChange?: () => void;
 }
@@ -42,6 +43,7 @@ const EventCard = ({
   image,
   points,
   max_participants,
+  current_participants = 0,
   isRegistered = false,
   onRegistrationChange,
 }: EventCardProps) => {
@@ -95,6 +97,7 @@ const EventCard = ({
           image_url: image,
           points,
           max_participants,
+          current_participants,
         }}
         open={dialogOpen}
         onOpenChange={setDialogOpen}

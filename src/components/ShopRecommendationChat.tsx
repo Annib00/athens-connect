@@ -37,27 +37,10 @@ const ShopRecommendationChat = ({ municipality }: ShopRecommendationChatProps) =
 
       if (error) throw error;
 
-      // Handle error responses from the edge function
-      if (data.error) {
-        setMessages(prev => [
-          ...prev,
-          { role: "assistant", content: data.recommendation || data.message },
-        ]);
-        
-        // Show toast for specific errors
-        if (data.error === 'insufficient_credits') {
-          toast({
-            title: "Προσοχή",
-            description: "Τα credits του Lovable AI έχουν εξαντληθεί. Οι προτάσεις είναι περιορισμένες.",
-            variant: "default",
-          });
-        }
-      } else {
-        setMessages(prev => [
-          ...prev,
-          { role: "assistant", content: data.recommendation },
-        ]);
-      }
+      setMessages(prev => [
+        ...prev,
+        { role: "assistant", content: data.recommendation },
+      ]);
 
       if (data.weather) {
         setWeatherInfo(data.weather);

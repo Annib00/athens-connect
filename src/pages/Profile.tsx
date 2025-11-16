@@ -5,9 +5,10 @@ import Navigation from "@/components/Navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { User, MapPin, Award, Calendar, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { el } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
@@ -31,6 +32,9 @@ interface EventHistory {
   events: {
     title: string;
     points: number;
+    date: string;
+    location: string;
+    category: string;
   };
 }
 
@@ -42,6 +46,7 @@ const Profile = () => {
   const [interests, setInterests] = useState<UserInterest[]>([]);
   const [history, setHistory] = useState<EventHistory[]>([]);
   const [loadingData, setLoadingData] = useState(true);
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   useEffect(() => {
     if (!loading && !user) {
@@ -97,12 +102,14 @@ const Profile = () => {
           registered_at,
           events (
             title,
-            points
+            points,
+            date,
+            location,
+            category
           )
         `)
         .eq("user_id", user.id)
-        .order("registered_at", { ascending: false })
-        .limit(10);
+        .order("registered_at", { ascending: false });
 
       if (historyError) throw historyError;
       setHistory(historyData || []);
@@ -240,28 +247,71 @@ const Profile = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle>Οι Κατηγορίες μου</CardTitle>
-                <CardDescription>Εκδηλώσεις στις οποίες έχετε κάνει κράτηση</CardDescription>
+                <CardTitle>Το Ημερολόγιό μου</CardTitle>
+                <CardDescription>Εκδηλώσεις που έχετε δηλώσει συμμετοχή</CardDescription>
               </CardHeader>
               <CardContent>
                 {history.length > 0 ? (
                   <div className="space-y-4">
-                    {history.map((item) => (
-                      <div
-                        key={item.event_id}
-                        className="flex items-center justify-between p-4 rounded-lg bg-secondary/50 hover:bg-secondary/70 transition-colors"
-                      >
-                        <div>
-                          <p className="font-medium">{item.events.title}</p>
-                          <p className="text-sm text-muted-foreground">
-                            Κράτηση: {format(new Date(item.registered_at), "d MMM yyyy", { locale: el })}
-                          </p>
+                    <div className="flex justify-center">
+                      <CalendarComponent
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        className="rounded-md border pointer-events-auto"
+                        modifiers={{
+                          hasEvent: history.map(item => new Date(item.events.date))
+                        }}
+                        modifiersClassNames={{
+                          hasEvent: "bg-vibrant-teal/20 text-vibrant-teal font-bold hover:bg-vibrant-teal/30"
+                        }}
+                      />
+                    </div>
+                    
+                    {selectedDate && (
+                      <div className="mt-6">
+                        <h3 className="font-semibold mb-3 text-foreground">
+                          Εκδηλώσεις στις {format(selectedDate, "d MMMM yyyy", { locale: el })}
+                        </h3>
+                        <div className="space-y-3">
+                          {history
+                            .filter(item => isSameDay(new Date(item.events.date), selectedDate))
+                            .map((item) => (
+                              <div
+                                key={item.event_id}
+                                className="p-4 rounded-lg border-2 border-vibrant-teal/20 bg-gradient-to-br from-background to-vibrant-teal/5 hover:border-vibrant-teal/40 transition-colors"
+                              >
+                                <div className="flex items-start justify-between">
+                                  <div className="flex-1">
+                                    <p className="font-semibold text-foreground mb-1">{item.events.title}</p>
+                                    <p className="text-sm text-muted-foreground mb-1">
+                                      📍 {item.events.location}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">
+                                      Κράτηση: {format(new Date(item.registered_at), "d MMM yyyy", { locale: el })}
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-col items-end gap-2">
+                                    <Badge className="bg-vibrant-teal text-white">
+                                      +{item.events.points} πόντοι
+                                    </Badge>
+                                    <Badge variant="outline" className="text-xs">
+                                      {item.events.category === 'volunteerism' ? 'Εθελοντισμός' : 
+                                       item.events.category === 'entertainment' ? 'Ψυχαγωγία' : 
+                                       item.events.category === 'seminars' ? 'Σεμινάρια' : item.events.category}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          {history.filter(item => isSameDay(new Date(item.events.date), selectedDate)).length === 0 && (
+                            <p className="text-center text-muted-foreground py-4">
+                              Δεν έχετε εκδηλώσεις για αυτή την ημέρα
+                            </p>
+                          )}
                         </div>
-                        <Badge className="bg-success/10 text-success">
-                          +{item.events.points} πόντοι
-                        </Badge>
                       </div>
-                    ))}
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">

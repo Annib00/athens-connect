@@ -1,1 +1,4 @@
 project_id = "nhynniafrovznkfrfpnk"
+
+[functions.scrape-events]
+verify_jwt = false
